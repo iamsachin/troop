@@ -15,6 +15,7 @@
         }
       ]
     },
-    "shell:allow-execute"
+    "shell:allow-execute",
+    "keyring:default"
   ]
 }

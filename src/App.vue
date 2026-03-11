@@ -7,6 +7,7 @@ import { useTheme } from "@/composables/useTheme"
 import AppShell from "@/components/layout/AppShell.vue"
 import SplashScreen from "@/components/splash/SplashScreen.vue"
 import ErrorScreen from "@/components/splash/ErrorScreen.vue"
+import { Toaster } from "@/components/ui/sonner"
 import type { ConnectionStatus } from "@/components/layout/StatusDot.vue"
 
 // Initialize theme (applies dark class to html element)
@@ -40,6 +41,9 @@ function handleRetry() {
     @retry="handleRetry"
     @view-logs="() => {/* placeholder */}"
   />
+
+  <!-- Toast notifications -->
+  <Toaster position="bottom-right" :theme="'dark'" rich-colors />
 
   <!-- Connected (or reconnecting with non-blocking banner) -->
   <AppShell

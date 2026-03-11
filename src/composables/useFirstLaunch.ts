@@ -1,29 +1,33 @@
 import { computed, ref, onMounted } from "vue"
 import { useSettingsStore } from "@/stores/settings"
+import { hasAnyKey } from "@/composables/useApiKeys"
 
 /**
  * Detects whether this is the user's first launch (no API key configured).
- * Stubbed for now -- will check keyring in Plan 03.
+ * Uses the OS keychain via useApiKeys to check for existing keys.
  */
 export function useFirstLaunch() {
   const settingsStore = useSettingsStore()
-  const hasApiKey = ref(false)
+  const hasApiKeyValue = ref(false)
   const checked = ref(false)
 
   const isFirstLaunch = computed(() => {
     if (!checked.value) return false
-    return !settingsStore.firstLaunchComplete && !hasApiKey.value
+    return !settingsStore.firstLaunchComplete && !hasApiKeyValue.value
   })
 
   async function checkForApiKeys() {
     try {
-      // Stub: will check keyring via Tauri invoke in Plan 03
-      hasApiKey.value = false
+      hasApiKeyValue.value = await hasAnyKey()
     } catch {
-      hasApiKey.value = false
+      hasApiKeyValue.value = false
     } finally {
       checked.value = true
     }
+  }
+
+  function completeFirstLaunch() {
+    settingsStore.completeFirstLaunch()
   }
 
   onMounted(() => {
@@ -32,8 +36,9 @@ export function useFirstLaunch() {
 
   return {
     isFirstLaunch,
-    hasApiKey,
+    hasApiKey: hasApiKeyValue,
     checked,
     checkForApiKeys,
+    completeFirstLaunch,
   }
 }

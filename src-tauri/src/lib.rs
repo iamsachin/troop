@@ -133,6 +133,7 @@ fn shutdown_backend(state: &Mutex<SidecarState>) {
 pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_shell::init())
+        .plugin(tauri_plugin_keyring::init())
         .manage(Mutex::new(SidecarState { child: None }))
         .invoke_handler(tauri::generate_handler![
             start_backend,

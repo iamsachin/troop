@@ -1,4 +1,5 @@
 import { createRouter, createWebHashHistory } from "vue-router"
+import { hasAnyKey } from "@/composables/useApiKeys"
 
 const router = createRouter({
   history: createWebHashHistory(),
@@ -17,11 +18,32 @@ const router = createRouter({
 })
 
 // Navigation guard: redirect to settings on first launch (no valid API key)
-// The actual first-launch detection is handled by the useFirstLaunch composable
-// and will be fully wired in Plan 03 when API key management is implemented.
-router.beforeEach((to, _from, next) => {
-  // Placeholder: first launch redirect will be implemented in Plan 03
-  next()
+let firstLaunchChecked = false
+let isFirstLaunch = false
+
+router.beforeEach(async (to) => {
+  // Only check once on app startup
+  if (!firstLaunchChecked) {
+    try {
+      const hasKey = await hasAnyKey()
+      isFirstLaunch = !hasKey
+    } catch {
+      isFirstLaunch = true
+    }
+    firstLaunchChecked = true
+  }
+
+  // If first launch and not going to settings, redirect to settings
+  if (isFirstLaunch && to.name !== "settings") {
+    return { name: "settings" }
+  }
 })
+
+/**
+ * Called after the first valid API key is saved to allow navigation.
+ */
+export function markFirstLaunchComplete() {
+  isFirstLaunch = false
+}
 
 export default router

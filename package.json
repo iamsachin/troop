@@ -21,8 +21,10 @@
     "radix-vue": "^1.9.17",
     "reka-ui": "^2.9.1",
     "tailwind-merge": "^3.5.0",
+    "tauri-plugin-keyring-api": "^0.1.1",
     "vue": "^3.5.13",
-    "vue-router": "^4.5.0"
+    "vue-router": "^4.5.0",
+    "vue-sonner": "^2.0.9"
   },
   "devDependencies": {
     "@iconify-json/lucide": "^1.2.0",
