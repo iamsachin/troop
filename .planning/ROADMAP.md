@@ -1,0 +1,129 @@
+# Roadmap: Troop
+
+## Overview
+
+Troop delivers a desktop AI collaboration app where users assemble specialized AI personalities and converse with them in a group chat. The build order layers complexity deliberately: establish the three-tier IPC foundation, build personality and project management without AI, prove streaming chat with a single personality, add multi-agent orchestration (the core differentiator), integrate knowledge and MCP tools, then polish for distribution. Each phase delivers a coherent, verifiable capability that the next phase builds on.
+
+## Phases
+
+**Phase Numbering:**
+- Integer phases (1, 2, 3): Planned milestone work
+- Decimal phases (2.1, 2.2): Urgent insertions (marked with INSERTED)
+
+Decimal phases appear between their surrounding integers in numeric order.
+
+- [ ] **Phase 1: Foundation and Infrastructure** - Three-tier app skeleton with IPC, SQLite, API key management, and dark mode
+- [ ] **Phase 2: Personality and Project Management** - Full personality CRUD, project management, and split-panel UI layout
+- [ ] **Phase 3: Single-Agent Streaming Chat** - Working chat with one personality streaming responses in real-time
+- [ ] **Phase 4: Multi-Agent Orchestration** - Group chat with relevance-based routing, mentions, toggles, and per-personality monitoring
+- [ ] **Phase 5: Knowledge and MCP Integration** - File/link knowledge attachment and MCP tool configuration per personality
+- [ ] **Phase 6: Polish and Distribution** - Message editing, conversation export/search, keyboard shortcuts, and production packaging
+
+## Phase Details
+
+### Phase 1: Foundation and Infrastructure
+**Goal**: Users can launch the app, configure API keys, and the entire three-tier stack (Vue to Tauri to Python) communicates end-to-end
+**Depends on**: Nothing (first phase)
+**Requirements**: FOUND-01, FOUND-02, FOUND-03, FOUND-04, FOUND-05, SETT-01, SETT-02, SETT-03, UIUX-03
+**Success Criteria** (what must be TRUE):
+  1. App launches to a dark-mode-capable shell with Vue 3 frontend rendering inside a Tauri window
+  2. A command sent from the Vue frontend reaches the Python backend and a response displays in the UI
+  3. User can enter OpenAI and Anthropic API keys on a settings page, keys are validated and stored securely
+  4. App starts and quits cleanly on a machine without Python pre-installed
+  5. SQLite database is created automatically on first launch with WAL mode enabled
+**Plans**: 3 plans
+
+Plans:
+- [x] 01-01-PLAN.md -- Scaffold Tauri 2 + Vue 3 app with shadcn-vue, dark mode, app shell, and splash screen
+- [ ] 01-02-PLAN.md -- Python FastAPI backend with SQLite, sidecar lifecycle, and end-to-end IPC
+- [ ] 01-03-PLAN.md -- Settings page with API key management, dark mode toggle, and first-launch flow
+
+### Phase 2: Personality and Project Management
+**Goal**: Users can build a library of AI personalities and organize them into projects, all visible in the split-panel layout
+**Depends on**: Phase 1
+**Requirements**: PERS-01, PERS-02, PERS-03, PERS-04, PROJ-01, PROJ-02, PROJ-03, UIUX-01, UIUX-02
+**Success Criteria** (what must be TRUE):
+  1. User can create a personality with name, avatar, system prompt, and model selection (OpenAI/Anthropic)
+  2. User can edit and delete existing personalities from a persistent library
+  3. User can create multiple projects and assign/remove personalities from each project
+  4. Split-panel UI shows personality cards on the left and a chat area on the right, with a detail panel below the personality list
+**Plans**: TBD
+
+Plans:
+- [ ] 02-01: TBD
+- [ ] 02-02: TBD
+
+### Phase 3: Single-Agent Streaming Chat
+**Goal**: Users can have a real-time streaming conversation with a single personality that persists across app restarts
+**Depends on**: Phase 2
+**Requirements**: CHAT-01, CHAT-02, CHAT-03, CHAT-07, CHAT-08
+**Success Criteria** (what must be TRUE):
+  1. User can send a message and see a personality's response stream in token-by-token in real-time
+  2. Each personality response appears as a distinct message with the personality's avatar and name
+  3. Conversation history persists in SQLite and reloads when the app restarts
+  4. Messages render markdown with syntax-highlighted code blocks and a copy button
+**Plans**: TBD
+
+Plans:
+- [ ] 03-01: TBD
+- [ ] 03-02: TBD
+
+### Phase 4: Multi-Agent Orchestration
+**Goal**: Users can converse with multiple personalities simultaneously, each responding based on relevance to the message
+**Depends on**: Phase 3
+**Requirements**: CHAT-04, CHAT-05, CHAT-06, CHAT-09, PERS-07, PERS-08, PERS-09
+**Success Criteria** (what must be TRUE):
+  1. Multiple personalities evaluate message relevance and only those with relevant expertise respond
+  2. User can @mention a specific personality to direct a question to it, overriding relevance checks
+  3. User can toggle personalities on/off mid-conversation and set token/message limits that silence a personality when hit
+  4. One personality's API failure does not prevent other personalities from responding
+  5. User can view a personality detail panel showing logs, token usage, model info, and current activity status
+**Plans**: TBD
+
+Plans:
+- [ ] 04-01: TBD
+- [ ] 04-02: TBD
+- [ ] 04-03: TBD
+
+### Phase 5: Knowledge and MCP Integration
+**Goal**: Users can enhance personalities with attached knowledge files and MCP tool access for deeper specialization
+**Depends on**: Phase 4
+**Requirements**: PERS-05, PERS-06, CHAT-11
+**Success Criteria** (what must be TRUE):
+  1. User can attach files and links to a personality that get injected as context during conversations
+  2. User can configure MCP servers per personality for both live tool calling and context injection
+  3. Chat-level tools (web fetch/crawl) preprocess links and URLs before personalities respond to the content
+**Plans**: TBD
+
+Plans:
+- [ ] 05-01: TBD
+- [ ] 05-02: TBD
+
+### Phase 6: Polish and Distribution
+**Goal**: The app is production-ready with power-user features, robust error handling, and clean packaging
+**Depends on**: Phase 5
+**Requirements**: CHAT-10, UIUX-04, UIUX-05, UIUX-06
+**Success Criteria** (what must be TRUE):
+  1. User can edit their last message and regenerate personality responses
+  2. User can export conversations as markdown or text files
+  3. User can search across conversation history and find past messages
+  4. Keyboard shortcuts work for common actions (send message, new conversation)
+**Plans**: TBD
+
+Plans:
+- [ ] 06-01: TBD
+- [ ] 06-02: TBD
+
+## Progress
+
+**Execution Order:**
+Phases execute in numeric order: 1 -> 2 -> 3 -> 4 -> 5 -> 6
+
+| Phase | Plans Complete | Status | Completed |
+|-------|----------------|--------|-----------|
+| 1. Foundation and Infrastructure | 1/3 | In progress | - |
+| 2. Personality and Project Management | 0/2 | Not started | - |
+| 3. Single-Agent Streaming Chat | 0/2 | Not started | - |
+| 4. Multi-Agent Orchestration | 0/3 | Not started | - |
+| 5. Knowledge and MCP Integration | 0/2 | Not started | - |
+| 6. Polish and Distribution | 0/2 | Not started | - |
