@@ -1,13 +1,14 @@
 use std::sync::Mutex;
 use tauri::Manager;
+use tauri_plugin_shell::ShellExt;
 
 /// Holds the sidecar child process handle for lifecycle management.
 pub struct SidecarState {
     pub child: Option<tauri_plugin_shell::process::CommandChild>,
 }
 
-/// Placeholder: starts the Python backend sidecar.
-/// Full implementation in Plan 02.
+/// Starts the Python backend sidecar process.
+/// Spawns the binary, stores the child handle, and logs stdout/stderr.
 #[tauri::command]
 async fn start_backend(app: tauri::AppHandle) -> Result<String, String> {
     let sidecar_command = app
@@ -15,19 +16,48 @@ async fn start_backend(app: tauri::AppHandle) -> Result<String, String> {
         .sidecar("backend")
         .map_err(|e| format!("Failed to create sidecar command: {}", e))?;
 
-    let (_rx, child) = sidecar_command
+    let (mut rx, child) = sidecar_command
         .spawn()
         .map_err(|e| format!("Failed to spawn sidecar: {}", e))?;
 
+    // Store child handle for cleanup
     let state = app.state::<Mutex<SidecarState>>();
     let mut state_guard = state.lock().map_err(|e| e.to_string())?;
     state_guard.child = Some(child);
+    drop(state_guard);
+
+    // Log sidecar stdout/stderr in a background task
+    tauri::async_runtime::spawn(async move {
+        use tauri_plugin_shell::process::CommandEvent;
+        while let Some(event) = rx.recv().await {
+            match event {
+                CommandEvent::Stdout(line) => {
+                    let text = String::from_utf8_lossy(&line);
+                    eprintln!("[backend stdout] {}", text.trim());
+                }
+                CommandEvent::Stderr(line) => {
+                    let text = String::from_utf8_lossy(&line);
+                    eprintln!("[backend stderr] {}", text.trim());
+                }
+                CommandEvent::Terminated(payload) => {
+                    eprintln!(
+                        "[backend] process terminated: code={:?} signal={:?}",
+                        payload.code, payload.signal
+                    );
+                    break;
+                }
+                CommandEvent::Error(err) => {
+                    eprintln!("[backend error] {}", err);
+                }
+                _ => {}
+            }
+        }
+    });
 
     Ok("Backend starting".to_string())
 }
 
-/// Placeholder: checks if the Python backend is healthy.
-/// Full implementation in Plan 02.
+/// Checks if the Python backend is healthy by calling GET /health.
 #[tauri::command]
 async fn check_backend_health() -> Result<String, String> {
     let client = reqwest::Client::new();
@@ -45,18 +75,74 @@ async fn check_backend_health() -> Result<String, String> {
     }
 }
 
+/// Generic proxy: forwards a request to the Python backend.
+/// Enables Vue to call any Python endpoint through Tauri.
+#[tauri::command]
+async fn proxy_request(path: String, body: Option<String>) -> Result<String, String> {
+    let client = reqwest::Client::new();
+    let url = format!("http://127.0.0.1:8008/{}", path.trim_start_matches('/'));
+
+    let request = if let Some(body_str) = body {
+        client
+            .post(&url)
+            .header("content-type", "application/json")
+            .body(body_str)
+    } else {
+        client.get(&url)
+    };
+
+    let resp = request
+        .timeout(std::time::Duration::from_secs(30))
+        .send()
+        .await
+        .map_err(|e| format!("Proxy request failed: {}", e))?;
+
+    let status = resp.status();
+    let text = resp
+        .text()
+        .await
+        .map_err(|e| format!("Failed to read response: {}", e))?;
+
+    if status.is_success() {
+        Ok(text)
+    } else {
+        Err(format!("Backend returned {}: {}", status, text))
+    }
+}
+
+/// Attempts graceful shutdown of the Python backend by calling POST /shutdown,
+/// then kills the child process.
+fn shutdown_backend(state: &Mutex<SidecarState>) {
+    // Try to call POST /shutdown first (fire and forget with short timeout)
+    let client = reqwest::blocking::Client::builder()
+        .timeout(std::time::Duration::from_secs(1))
+        .build();
+    if let Ok(client) = client {
+        let _ = client.post("http://127.0.0.1:8008/shutdown").send();
+    }
+
+    // Then kill the child process
+    if let Ok(mut guard) = state.lock() {
+        if let Some(child) = guard.child.take() {
+            let _ = child.kill();
+        }
+    }
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_shell::init())
         .manage(Mutex::new(SidecarState { child: None }))
-        .invoke_handler(tauri::generate_handler![start_backend, check_backend_health])
+        .invoke_handler(tauri::generate_handler![
+            start_backend,
+            check_backend_health,
+            proxy_request,
+        ])
         .on_window_event(|window, event| {
             if let tauri::WindowEvent::Destroyed = event {
                 let state = window.app_handle().state::<Mutex<SidecarState>>();
-                if let Some(child) = state.lock().unwrap().child.take() {
-                    let _ = child.kill();
-                }
+                shutdown_backend(&state);
             }
         })
         .run(tauri::generate_context!())
