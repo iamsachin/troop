@@ -1,0 +1,67 @@
+"""FastAPI backend for Troop -- runs as a Tauri sidecar."""
+
+import argparse
+import os
+import signal
+import sys
+from contextlib import asynccontextmanager
+
+import uvicorn
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+
+from api.health import router as health_router
+from api.ipc import router as ipc_router
+from api.keys import router as keys_router
+from db.migrations import init_db
+
+# Flag for graceful shutdown
+_shutdown_requested = False
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    """Startup: initialize database. Shutdown: cleanup."""
+    await init_db()
+    yield
+
+
+app = FastAPI(lifespan=lifespan)
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=[
+        "tauri://localhost",
+        "http://localhost",
+        "https://localhost",
+    ],
+    allow_origin_regex=r"https?://localhost:\d+",
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+# Include routers
+app.include_router(health_router)
+app.include_router(keys_router, prefix="/api/keys")
+app.include_router(ipc_router, prefix="/api")
+
+
+@app.post("/shutdown")
+async def shutdown():
+    """Gracefully stop the server. Called by Tauri on app close."""
+    global _shutdown_requested
+    _shutdown_requested = True
+    # Send SIGINT to self to stop uvicorn gracefully
+    os.kill(os.getpid(), signal.SIGINT)
+    return {"status": "shutting_down"}
+
+
+def parse_args():
+    parser = argparse.ArgumentParser(description="Troop backend server")
+    parser.add_argument("--port", type=int, default=8008, help="Port to listen on")
+    return parser.parse_args()
+
+
+if __name__ == "__main__":
+    args = parse_args()
+    uvicorn.run(app, host="127.0.0.1", port=args.port)
