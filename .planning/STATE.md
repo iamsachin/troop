@@ -2,9 +2,9 @@
 gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
-status: in-progress
-stopped_at: Completed 03-02 (Frontend data layer)
-last_updated: "2026-03-12T15:04:18Z"
+status: executing
+stopped_at: Completed 03-01-PLAN.md
+last_updated: "2026-03-12T15:06:47.627Z"
 last_activity: 2026-03-12 -- Completed Plan 03-02 (Frontend data layer)
 progress:
   total_phases: 6
@@ -53,6 +53,7 @@ Progress: [█████████░] 90%
 *Updated after each plan completion*
 | Phase 02 P03 | 7min | 2 tasks | 4 files |
 | Phase 02 P04 | 12min | 2 tasks | 9 files |
+| Phase 03 P01 | 5min | 2 tasks | 6 files |
 | Phase 03 P02 | 4min | 2 tasks | 9 files |
 
 ## Accumulated Context
@@ -88,6 +89,9 @@ Recent decisions affecting current work:
 - 02-04: Talkativeness as continuous 0-1 slider instead of 3 discrete steps
 - 02-04: Double-click to edit on PersonalityCard for faster editing
 - 02-04: Refine endpoint receives personality name for better prompt context
+- 03-01: Conversations FK to projects with ON DELETE CASCADE, messages FK to personalities with ON DELETE SET NULL
+- 03-01: SSE events normalized to {type: delta/done/error} format regardless of provider
+- 03-01: Chat endpoint is stateless -- receives api_key, history, system_prompt per-request
 - 03-02: Markdown-it singleton pattern avoids re-initialization per render call
 - 03-02: Streaming placeholder messages use client-side IDs (streaming-*) replaced on finalize
 - 03-02: Copy button uses event delegation on container for dynamic code blocks
@@ -105,6 +109,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-03-12T15:04:18Z
-Stopped at: Completed 03-02 (Frontend data layer)
-Resume file: .planning/phases/03-single-agent-streaming-chat/03-02-SUMMARY.md
+Last session: 2026-03-12T15:06:47.622Z
+Stopped at: Completed 03-01-PLAN.md
+Resume file: None
