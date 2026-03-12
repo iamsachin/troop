@@ -151,12 +151,12 @@ async def test_update_talkativeness_override(client):
     )
     resp = await client.put(
         f"/api/projects/{proj_id}/personalities/{pers_id}",
-        json={"talkativeness_override": 2},
+        json={"talkativeness_override": 0.8},
     )
     assert resp.status_code == 200
     # Verify via list
     list_resp = await client.get(f"/api/projects/{proj_id}/personalities")
-    assert list_resp.json()[0]["talkativeness_override"] == 2
+    assert list_resp.json()[0]["talkativeness_override"] == 0.8
 
 
 @pytest.mark.asyncio

@@ -3,6 +3,13 @@
 from db.database import get_db
 
 
+async def _column_exists(db, table: str, column: str) -> bool:
+    """Check if a column exists in a table."""
+    cursor = await db.execute(f"PRAGMA table_info({table})")
+    rows = await cursor.fetchall()
+    return any(row[1] == column for row in rows)
+
+
 async def _migrate_talkativeness_to_float(db) -> None:
     """Migrate talkativeness from INTEGER (0,1,2) to REAL (0.0-1.0)."""
     cursor = await db.execute(
@@ -108,6 +115,9 @@ async def init_db() -> None:
                 provider TEXT NOT NULL CHECK(provider IN ('openai', 'anthropic')),
                 model TEXT NOT NULL,
                 talkativeness REAL NOT NULL DEFAULT 0.5 CHECK(talkativeness >= 0.0 AND talkativeness <= 1.0),
+                sensitivity REAL NOT NULL DEFAULT 0.5 CHECK(sensitivity >= 0.0 AND sensitivity <= 1.0),
+                token_limit INTEGER DEFAULT NULL,
+                message_limit INTEGER DEFAULT NULL,
                 created_at TEXT NOT NULL DEFAULT (datetime('now')),
                 updated_at TEXT NOT NULL DEFAULT (datetime('now'))
             )
@@ -129,6 +139,7 @@ async def init_db() -> None:
                 project_id TEXT NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
                 personality_id TEXT NOT NULL REFERENCES personalities(id) ON DELETE CASCADE,
                 talkativeness_override REAL CHECK(talkativeness_override IS NULL OR (talkativeness_override >= 0.0 AND talkativeness_override <= 1.0)),
+                enabled INTEGER NOT NULL DEFAULT 1,
                 added_at TEXT NOT NULL DEFAULT (datetime('now')),
                 PRIMARY KEY (project_id, personality_id)
             )
@@ -170,6 +181,57 @@ async def init_db() -> None:
             """
             CREATE INDEX IF NOT EXISTS idx_messages_conversation_created
             ON messages(conversation_id, created_at)
+            """
+        )
+        # Phase 4 schema: orchestration columns and tables
+        # Add new columns to personalities if they don't exist
+        if not await _column_exists(db, "personalities", "sensitivity"):
+            await db.execute(
+                "ALTER TABLE personalities ADD COLUMN sensitivity REAL NOT NULL DEFAULT 0.5"
+            )
+        if not await _column_exists(db, "personalities", "token_limit"):
+            await db.execute(
+                "ALTER TABLE personalities ADD COLUMN token_limit INTEGER DEFAULT NULL"
+            )
+        if not await _column_exists(db, "personalities", "message_limit"):
+            await db.execute(
+                "ALTER TABLE personalities ADD COLUMN message_limit INTEGER DEFAULT NULL"
+            )
+        # Add enabled column to project_personalities
+        if not await _column_exists(db, "project_personalities", "enabled"):
+            await db.execute(
+                "ALTER TABLE project_personalities ADD COLUMN enabled INTEGER NOT NULL DEFAULT 1"
+            )
+        # Conversation-personality usage tracking
+        await db.execute(
+            """
+            CREATE TABLE IF NOT EXISTS conversation_personality_usage (
+                conversation_id TEXT NOT NULL REFERENCES conversations(id) ON DELETE CASCADE,
+                personality_id TEXT NOT NULL REFERENCES personalities(id) ON DELETE CASCADE,
+                tokens_used INTEGER NOT NULL DEFAULT 0,
+                messages_sent INTEGER NOT NULL DEFAULT 0,
+                updated_at TEXT NOT NULL DEFAULT (datetime('now')),
+                PRIMARY KEY (conversation_id, personality_id)
+            )
+            """
+        )
+        # Personality activity log
+        await db.execute(
+            """
+            CREATE TABLE IF NOT EXISTS personality_activity_log (
+                id TEXT PRIMARY KEY,
+                conversation_id TEXT NOT NULL REFERENCES conversations(id) ON DELETE CASCADE,
+                personality_id TEXT NOT NULL REFERENCES personalities(id) ON DELETE CASCADE,
+                event_type TEXT NOT NULL,
+                detail TEXT,
+                created_at TEXT NOT NULL DEFAULT (datetime('now'))
+            )
+            """
+        )
+        await db.execute(
+            """
+            CREATE INDEX IF NOT EXISTS idx_activity_log_conv_pers
+            ON personality_activity_log(conversation_id, personality_id, created_at)
             """
         )
         await db.commit()

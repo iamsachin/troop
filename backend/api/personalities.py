@@ -25,6 +25,9 @@ class PersonalityCreate(BaseModel):
     provider: Literal["openai", "anthropic"]
     model: str
     talkativeness: float = Field(default=0.5, ge=0.0, le=1.0)
+    sensitivity: float = Field(default=0.5, ge=0.0, le=1.0)
+    token_limit: int | None = None
+    message_limit: int | None = None
 
 
 class PersonalityUpdate(BaseModel):
@@ -35,6 +38,9 @@ class PersonalityUpdate(BaseModel):
     provider: Literal["openai", "anthropic"] | None = None
     model: str | None = None
     talkativeness: float | None = Field(default=None, ge=0.0, le=1.0)
+    sensitivity: float | None = Field(default=None, ge=0.0, le=1.0)
+    token_limit: int | None = None
+    message_limit: int | None = None
 
 
 class PersonalityResponse(BaseModel):
@@ -46,6 +52,9 @@ class PersonalityResponse(BaseModel):
     provider: str
     model: str
     talkativeness: float
+    sensitivity: float
+    token_limit: int | None
+    message_limit: int | None
     created_at: str
     updated_at: str
 
@@ -79,8 +88,9 @@ async def create_personality(data: PersonalityCreate):
         await db.execute(
             """INSERT INTO personalities
                (id, name, avatar_color, system_prompt_raw, system_prompt_refined,
-                provider, model, talkativeness, created_at, updated_at)
-               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+                provider, model, talkativeness, sensitivity, token_limit, message_limit,
+                created_at, updated_at)
+               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
             (
                 pid,
                 data.name,
@@ -90,6 +100,9 @@ async def create_personality(data: PersonalityCreate):
                 data.provider,
                 data.model,
                 data.talkativeness,
+                data.sensitivity,
+                data.token_limit,
+                data.message_limit,
                 now,
                 now,
             ),

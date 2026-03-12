@@ -22,7 +22,7 @@ async def test_create_personality(client):
     assert data["avatar_color"] == "#6366f1"  # default
     assert data["system_prompt_raw"] == ""  # default
     assert data["system_prompt_refined"] is None
-    assert data["talkativeness"] == 1  # default
+    assert data["talkativeness"] == 0.5  # default
     assert "id" in data
     assert "created_at" in data
     assert "updated_at" in data
@@ -40,7 +40,7 @@ async def test_create_personality_all_fields(client):
             "system_prompt_refined": "You are a creative fiction writer.",
             "provider": "anthropic",
             "model": "claude-sonnet-4-20250514",
-            "talkativeness": 2,
+            "talkativeness": 0.8,
         },
     )
     assert resp.status_code == 201
@@ -50,7 +50,7 @@ async def test_create_personality_all_fields(client):
     assert data["system_prompt_raw"] == "You are a creative writer."
     assert data["system_prompt_refined"] == "You are a creative fiction writer."
     assert data["provider"] == "anthropic"
-    assert data["talkativeness"] == 2
+    assert data["talkativeness"] == 0.8
 
 
 @pytest.mark.asyncio

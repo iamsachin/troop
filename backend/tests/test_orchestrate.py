@@ -83,18 +83,24 @@ def _parse_sse_events(text):
     return events
 
 
+class FakeResponse:
+    """Simple mock HTTP response (non-async)."""
+
+    def __init__(self, data):
+        self._data = data
+        self.status_code = 200
+
+    def json(self):
+        return self._data
+
+
 def _mock_relevance_response(relevant=True, confidence=0.9):
     """Create a mock httpx response for relevance check."""
-    mock_resp = AsyncMock()
-    mock_resp.status_code = 200
-    mock_resp.json.return_value = {
+    return FakeResponse({
         "choices": [
             {"message": {"content": json.dumps({"relevant": relevant, "confidence": confidence})}}
         ]
-    }
-    # For Anthropic format
-    mock_resp.text = json.dumps({"relevant": relevant, "confidence": confidence})
-    return mock_resp
+    })
 
 
 class FakeStreamResponse:

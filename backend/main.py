@@ -17,8 +17,10 @@ from api.app_state import router as app_state_router
 from api.personalities import router as personalities_router
 from api.projects import router as projects_router
 from api.chat import router as chat_router
+from api.orchestrate import router as orchestrate_router
 from api.conversations import router as conversations_router
 from api.refine import router as refine_router
+from api.settings import router as settings_router
 from db.migrations import init_db
 
 # Flag for graceful shutdown
@@ -54,7 +56,9 @@ app.include_router(personalities_router, prefix="/api/personalities")
 app.include_router(projects_router, prefix="/api/projects")
 app.include_router(refine_router, prefix="/api/refine")
 app.include_router(chat_router, prefix="/api/chat")
+app.include_router(orchestrate_router, prefix="/api/chat")
 app.include_router(conversations_router, prefix="/api/conversations")
+app.include_router(settings_router, prefix="/api/settings")
 app.include_router(app_state_router, prefix="/api/app-state")
 
 

@@ -40,6 +40,10 @@ class UpdateAssignmentRequest(BaseModel):
     talkativeness_override: float | None = None
 
 
+class TogglePersonalityRequest(BaseModel):
+    enabled: bool
+
+
 class ProjectPersonalityResponse(BaseModel):
     id: str
     name: str
@@ -49,9 +53,13 @@ class ProjectPersonalityResponse(BaseModel):
     provider: str
     model: str
     talkativeness: float
+    sensitivity: float
+    token_limit: int | None
+    message_limit: int | None
     created_at: str
     updated_at: str
     talkativeness_override: float | None
+    enabled: int
     added_at: str
 
 
@@ -193,7 +201,7 @@ async def list_project_personalities(project_id: str):
     db = await get_db()
     try:
         cursor = await db.execute(
-            """SELECT p.*, pp.talkativeness_override, pp.added_at
+            """SELECT p.*, pp.talkativeness_override, pp.enabled, pp.added_at
                FROM personalities p
                JOIN project_personalities pp ON p.id = pp.personality_id
                WHERE pp.project_id = ?
@@ -239,5 +247,26 @@ async def remove_personality(project_id: str, personality_id: str):
         )
         await db.commit()
         return {"status": "removed"}
+    finally:
+        await db.close()
+
+
+@router.put("/{project_id}/personalities/{personality_id}/toggle")
+async def toggle_personality(
+    project_id: str,
+    personality_id: str,
+    data: TogglePersonalityRequest,
+):
+    """Toggle a personality on/off within a project."""
+    db = await get_db()
+    try:
+        enabled_val = 1 if data.enabled else 0
+        await db.execute(
+            """UPDATE project_personalities SET enabled = ?
+               WHERE project_id = ? AND personality_id = ?""",
+            (enabled_val, project_id, personality_id),
+        )
+        await db.commit()
+        return {"status": "updated", "enabled": data.enabled}
     finally:
         await db.close()
