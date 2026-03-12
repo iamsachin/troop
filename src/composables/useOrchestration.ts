@@ -5,6 +5,7 @@ import { useStreaming, type OrchestratePayload, type PersonalityPayload } from "
 import { useAutoScroll } from "@/composables/useAutoScroll"
 import { getKey, type Provider } from "@/composables/useApiKeys"
 import type { Personality, OrchestrateEvent, ActivityLogEntry } from "@/types/models"
+import { invoke } from "@tauri-apps/api/core"
 
 /**
  * High-level orchestration flow composable.
@@ -197,17 +198,34 @@ export function useOrchestration(
       const talkativeness = p.talkativeness ?? 0.5
       const toneGuide = buildToneGuide(talkativeness)
       return {
-        personality_id: p.id,
+        id: p.id,
         name: p.name,
         provider: p.provider,
         model: p.model,
-        system_prompt: basePrompt + toneGuide,
+        system_prompt_raw: basePrompt + toneGuide,
         sensitivity: p.sensitivity ?? 0.5,
         talkativeness,
         token_limit: p.token_limit ?? null,
         message_limit: p.message_limit ?? null,
       }
     })
+
+    // Load relevance model settings
+    let relevanceModel: string | undefined
+    let relevanceProvider: string | undefined
+    let relevanceApiKey: string | undefined
+    try {
+      const resp = await invoke<string>("proxy_request", { path: "api/settings/relevance_checker_model" })
+      relevanceModel = JSON.parse(resp).value || undefined
+    } catch { /* not set */ }
+    try {
+      const resp = await invoke<string>("proxy_request", { path: "api/settings/relevance_checker_provider" })
+      relevanceProvider = JSON.parse(resp).value || undefined
+    } catch { /* not set */ }
+    if (relevanceProvider) {
+      const key = await getKey(relevanceProvider as Provider)
+      if (key) relevanceApiKey = key
+    }
 
     const payload: OrchestratePayload = {
       conversation_id: conversationId,
@@ -216,6 +234,9 @@ export function useOrchestration(
       mentioned_ids: mentionedIds,
       history,
       api_keys: apiKeys,
+      relevance_model: relevanceModel,
+      relevance_provider: relevanceProvider,
+      relevance_api_key: relevanceApiKey,
     }
 
     await streamOrchestrate(

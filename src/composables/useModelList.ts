@@ -9,30 +9,34 @@ export interface ModelOption {
 
 export const MODELS: Record<Provider, ModelOption[]> = {
   openai: [
-    { provider: "openai", model: "gpt-4o", label: "GPT-4o" },
     { provider: "openai", model: "gpt-4o-mini", label: "GPT-4o Mini" },
-    { provider: "openai", model: "gpt-4.1", label: "GPT-4.1" },
+    { provider: "openai", model: "gpt-4o", label: "GPT-4o" },
+    { provider: "openai", model: "gpt-4.1-nano", label: "GPT-4.1 Nano" },
     { provider: "openai", model: "gpt-4.1-mini", label: "GPT-4.1 Mini" },
+    { provider: "openai", model: "gpt-4.1", label: "GPT-4.1" },
     { provider: "openai", model: "o3-mini", label: "o3-mini" },
+    { provider: "openai", model: "gpt-5-mini", label: "GPT-5 Mini" },
+    { provider: "openai", model: "gpt-5.4", label: "GPT-5.4" },
   ],
   anthropic: [
-    { provider: "anthropic", model: "claude-sonnet-4-20250514", label: "Claude Sonnet 4" },
-    { provider: "anthropic", model: "claude-haiku-4-5-20251001", label: "Claude Haiku 4.5" },
-    { provider: "anthropic", model: "claude-opus-4-20250514", label: "Claude Opus 4" },
+    { provider: "anthropic", model: "claude-haiku-4-5-20251001", label: "Claude 4.5 Haiku" },
+    { provider: "anthropic", model: "claude-sonnet-4-5-20250929", label: "Claude 4.5 Sonnet" },
+    { provider: "anthropic", model: "claude-opus-4-5-20251101", label: "Claude 4.5 Opus" },
+    { provider: "anthropic", model: "claude-sonnet-4-6", label: "Claude 4.6 Sonnet" },
+    { provider: "anthropic", model: "claude-opus-4-6", label: "Claude 4.6 Opus" },
   ],
 }
 
+/** All models flattened into a single list. */
+export const ALL_MODELS: ModelOption[] = [
+  ...MODELS.openai,
+  ...MODELS.anthropic,
+]
+
 /** Short display name mapping for model strings. */
-const MODEL_SHORT_NAMES: Record<string, string> = {
-  "gpt-4o": "GPT-4o",
-  "gpt-4o-mini": "GPT-4o Mini",
-  "gpt-4.1": "GPT-4.1",
-  "gpt-4.1-mini": "GPT-4.1 Mini",
-  "o3-mini": "o3-mini",
-  "claude-sonnet-4-20250514": "Sonnet 4",
-  "claude-haiku-4-5-20251001": "Haiku 4.5",
-  "claude-opus-4-20250514": "Opus 4",
-}
+const MODEL_SHORT_NAMES: Record<string, string> = Object.fromEntries(
+  ALL_MODELS.map((m) => [m.model, m.label]),
+)
 
 export function getModelShortName(model: string): string {
   return MODEL_SHORT_NAMES[model] ?? model

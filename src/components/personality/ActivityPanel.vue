@@ -24,11 +24,14 @@ const logs = computed(() =>
   orchestrationStore.getLogs(props.personality.id).slice(-10).reverse()
 )
 
+const thinkingLabels = ["Thinking", "Pondering", "Mulling it over", "Considering", "Reflecting"]
+const thinkingLabel = thinkingLabels[Math.floor(Math.random() * thinkingLabels.length)]
+
 const statusConfig = computed(() => {
   const configs: Record<PersonalityStatus, { color: string; label: string }> = {
     idle: { color: "bg-gray-400", label: "Idle" },
-    evaluating: { color: "bg-yellow-400 animate-pulse", label: "Evaluating" },
-    streaming: { color: "bg-green-400 animate-pulse", label: "Streaming" },
+    evaluating: { color: "bg-yellow-400 animate-pulse", label: `${thinkingLabel}...` },
+    streaming: { color: "bg-green-400 animate-pulse", label: "Responding" },
     done: { color: "bg-blue-400", label: "Done" },
     error: { color: "bg-red-500", label: "Error" },
     limit_reached: { color: "bg-amber-500", label: "Limit Reached" },
@@ -59,12 +62,9 @@ function formatTime(iso: string): string {
 <template>
   <div class="px-3 pb-2 pt-0.5 space-y-2 text-xs">
     <!-- Status row -->
-    <div class="flex items-center justify-between">
-      <div class="flex items-center gap-1.5">
-        <span class="h-2 w-2 rounded-full" :class="statusConfig.color" />
-        <span class="text-muted-foreground">{{ statusConfig.label }}</span>
-      </div>
-      <span class="text-muted-foreground">{{ personality.provider }} / {{ personality.model }}</span>
+    <div class="flex items-center gap-1.5">
+      <span class="h-2 w-2 rounded-full" :class="statusConfig.color" />
+      <span class="text-muted-foreground">{{ statusConfig.label }}</span>
     </div>
 
     <!-- Token usage -->

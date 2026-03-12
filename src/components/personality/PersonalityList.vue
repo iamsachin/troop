@@ -6,21 +6,36 @@ import { ScrollArea } from "@/components/ui/scroll-area"
 import { usePersonalityStore } from "@/stores/personalities"
 import { useProjectStore } from "@/stores/projects"
 import { useConversationStore } from "@/stores/conversations"
+import { useOrchestrationStore } from "@/stores/orchestration"
 import type { Personality } from "@/types/models"
 import PersonalityCard from "./PersonalityCard.vue"
 
 const personalityStore = usePersonalityStore()
 const projectStore = useProjectStore()
 const conversationStore = useConversationStore()
+const orchestrationStore = useOrchestrationStore()
 
 const view = ref<"project" | "library">("project")
 const projectPersonalities = ref<Personality[]>([])
 /** Track enabled state per personality ID from project_personalities join */
 const enabledMap = ref<Map<string, boolean>>(new Map())
 
+const statusPriority: Record<string, number> = {
+  streaming: 0,
+  evaluating: 1,
+  done: 2,
+  error: 3,
+  limit_reached: 4,
+  idle: 5,
+}
+
 const displayedPersonalities = computed(() => {
   if (view.value === "library") return personalityStore.libraryPersonalities
-  return projectPersonalities.value
+  return [...projectPersonalities.value].sort((a, b) => {
+    const sa = statusPriority[orchestrationStore.getStatus(a.id)] ?? 5
+    const sb = statusPriority[orchestrationStore.getStatus(b.id)] ?? 5
+    return sa - sb
+  })
 })
 
 async function loadProjectPersonalities() {

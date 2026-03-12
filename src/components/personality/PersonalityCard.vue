@@ -117,8 +117,8 @@ function toggleExpand(e: Event) {
               @click.stop="toggleExpand($event)"
             />
             <Switch
-              :checked="isEnabled"
-              @update:checked="handleToggle"
+              :model-value="isEnabled"
+              @update:model-value="handleToggle"
               @click.stop
             />
           </div>

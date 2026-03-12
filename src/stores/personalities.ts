@@ -8,6 +8,8 @@ export const usePersonalityStore = defineStore("personalities", () => {
   const personalities = ref<Personality[]>([])
   const selectedId = ref<string | null>(null)
   const loading = ref(false)
+  /** Bumped on every toggle so watchers can react. */
+  const toggleVersion = ref(0)
 
   /** Currently selected personality (derived). */
   const selected = computed(() =>
@@ -126,6 +128,7 @@ export const usePersonalityStore = defineStore("personalities", () => {
         body: JSON.stringify({ enabled }),
         method: "PUT",
       })
+      toggleVersion.value++
       return true
     } catch (err) {
       toast.error("Failed to toggle personality")
@@ -162,6 +165,7 @@ export const usePersonalityStore = defineStore("personalities", () => {
     remove,
     select,
     assignToProject,
+    toggleVersion,
     toggleEnabled,
     removeFromProject,
   }

@@ -17,11 +17,11 @@ export interface StreamPayload {
 }
 
 export interface PersonalityPayload {
-  personality_id: string
+  id: string
   name: string
   provider: string
   model: string
-  system_prompt: string
+  system_prompt_raw: string
   sensitivity: number
   talkativeness: number
   token_limit: number | null

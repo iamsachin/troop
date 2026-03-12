@@ -5,15 +5,18 @@ import json
 import httpx
 
 
-RELEVANCE_SYSTEM_PROMPT = """You are a relevance evaluator. Given a personality description and a user message, determine if the personality should respond.
+RELEVANCE_SYSTEM_PROMPT = """You are a strict relevance evaluator. Given a personality description and a user message, determine if the personality is the RIGHT expert to respond.
 
 Reply with ONLY a JSON object: {"relevant": true/false, "confidence": 0.0-1.0}
 
 Rules:
-- Consider the personality's expertise and the message topic
-- If the message is a general greeting or small talk, mark as relevant for all
-- If the message clearly falls outside the personality's domain, mark as not relevant
-- confidence 1.0 = definitely relevant, 0.0 = definitely not relevant"""
+- Only mark as relevant if the message DIRECTLY relates to this personality's core expertise
+- A message about design is NOT relevant to a product manager, even if they have opinions on it
+- A message about marketing is NOT relevant to a developer, even if they understand it
+- General greetings or direct questions to all → confidence 0.5
+- Tangentially related topics → confidence 0.3 or lower
+- Clearly in this personality's domain → confidence 0.8-1.0
+- Be strict: when in doubt, give LOW confidence. It is better to stay silent than to chime in on another expert's topic."""
 
 RELEVANCE_USER_TEMPLATE = """<personality>
 Name: {name}

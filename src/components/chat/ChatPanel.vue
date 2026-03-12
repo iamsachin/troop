@@ -38,11 +38,11 @@ const enabledPersonalities = computed(() =>
 
 const inputDisabled = computed(() => enabledPersonalities.value.length === 0)
 
-// Personalities that are currently evaluating (for typing indicators)
-const evaluatingPersonalities = computed(() => {
+// Personalities that are currently streaming (for typing indicators)
+const streamingPersonalities = computed(() => {
   return enabledPersonalities.value.filter(p => {
     const status = orchestrationStore.getStatus(p.id)
-    return status === "evaluating"
+    return status === "streaming"
   })
 })
 
@@ -220,6 +220,11 @@ async function loadProjectPersonalities() {
 
 // --- Watchers ---
 
+// Reload when personality toggles change in sidebar
+watch(() => personalityStore.toggleVersion, () => {
+  loadProjectPersonalities()
+})
+
 // Load messages and usage when conversation changes
 watch(
   () => conversationStore.currentId,
@@ -292,9 +297,9 @@ watch(() => projectStore.currentProjectId, () => {
           />
         </template>
 
-        <!-- Typing indicators (one per evaluating personality) -->
+        <!-- Typing indicators (one per streaming personality) -->
         <TypingIndicator
-          v-for="p in evaluatingPersonalities"
+          v-for="p in streamingPersonalities"
           :key="p.id"
           :personality="p"
         />
