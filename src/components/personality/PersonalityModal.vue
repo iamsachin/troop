@@ -47,6 +47,9 @@ const avatarColor = ref(AVATAR_COLORS[6]) // indigo default
 const provider = ref<Provider | "">("")
 const model = ref("")
 const talkativeness = ref([0.5]) // Slider expects array, 0-1 continuous
+const sensitivity = ref([0.5]) // 0-1 continuous
+const tokenLimit = ref<string>("") // empty = unlimited
+const messageLimit = ref<string>("") // empty = unlimited
 const rawPrompt = ref("")
 const refinedPrompt = ref("")
 const showRefined = ref(false)
@@ -87,6 +90,9 @@ function fillFromPersonality(p: Personality) {
   provider.value = p.provider
   model.value = p.model
   talkativeness.value = [p.talkativeness]
+  sensitivity.value = [p.sensitivity ?? 0.5]
+  tokenLimit.value = p.token_limit != null ? String(p.token_limit) : ""
+  messageLimit.value = p.message_limit != null ? String(p.message_limit) : ""
   rawPrompt.value = p.system_prompt_raw
   refinedPrompt.value = p.system_prompt_refined ?? ""
   showRefined.value = !!p.system_prompt_refined
@@ -98,6 +104,9 @@ function resetForm() {
   provider.value = ""
   model.value = ""
   talkativeness.value = [0.5]
+  sensitivity.value = [0.5]
+  tokenLimit.value = ""
+  messageLimit.value = ""
   rawPrompt.value = ""
   refinedPrompt.value = ""
   showRefined.value = false
@@ -149,6 +158,9 @@ async function handleSave() {
       provider: provider.value as "openai" | "anthropic",
       model: model.value,
       talkativeness: talkativeness.value[0],
+      sensitivity: sensitivity.value[0],
+      token_limit: tokenLimit.value ? parseInt(tokenLimit.value, 10) : null,
+      message_limit: messageLimit.value ? parseInt(messageLimit.value, 10) : null,
     }
 
     let result: Personality | null
@@ -251,6 +263,40 @@ async function handleSave() {
           <Slider v-model="talkativeness" :min="0" :max="1" :step="0.01" />
           <div class="flex justify-between text-xs text-muted-foreground px-0.5">
             <span v-for="level in TALKATIVENESS_LEVELS" :key="level.value">{{ level.label }}</span>
+          </div>
+        </div>
+
+        <!-- Sensitivity slider -->
+        <div class="space-y-3">
+          <Label>Sensitivity</Label>
+          <Slider v-model="sensitivity" :min="0" :max="1" :step="0.01" />
+          <p class="text-xs text-muted-foreground">
+            How easily this personality engages with messages (low = only very relevant, high = responds to most)
+          </p>
+        </div>
+
+        <!-- Limits -->
+        <div class="space-y-3">
+          <Label>Limits</Label>
+          <div class="grid grid-cols-2 gap-3">
+            <div class="space-y-1.5">
+              <Label class="text-xs text-muted-foreground">Token limit per conversation</Label>
+              <Input
+                v-model="tokenLimit"
+                type="number"
+                placeholder="Unlimited"
+                min="0"
+              />
+            </div>
+            <div class="space-y-1.5">
+              <Label class="text-xs text-muted-foreground">Message limit per conversation</Label>
+              <Input
+                v-model="messageLimit"
+                type="number"
+                placeholder="Unlimited"
+                min="0"
+              />
+            </div>
           </div>
         </div>
 

@@ -119,6 +119,21 @@ export const usePersonalityStore = defineStore("personalities", () => {
     }
   }
 
+  async function toggleEnabled(projectId: string, personalityId: string, enabled: boolean): Promise<boolean> {
+    try {
+      await invoke<string>("proxy_request", {
+        path: `api/projects/${projectId}/personalities/${personalityId}/toggle`,
+        body: JSON.stringify({ enabled }),
+        method: "PUT",
+      })
+      return true
+    } catch (err) {
+      toast.error("Failed to toggle personality")
+      console.error("toggleEnabled error:", err)
+      return false
+    }
+  }
+
   async function removeFromProject(projectId: string, personalityId: string): Promise<boolean> {
     try {
       await invoke<string>("proxy_request", {
@@ -147,6 +162,7 @@ export const usePersonalityStore = defineStore("personalities", () => {
     remove,
     select,
     assignToProject,
+    toggleEnabled,
     removeFromProject,
   }
 })
