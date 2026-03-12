@@ -35,8 +35,8 @@ Decimal phases appear between their surrounding integers in numeric order.
 
 Plans:
 - [x] 01-01-PLAN.md -- Scaffold Tauri 2 + Vue 3 app with shadcn-vue, dark mode, app shell, and splash screen
-- [ ] 01-02-PLAN.md -- Python FastAPI backend with SQLite, sidecar lifecycle, and end-to-end IPC
-- [ ] 01-03-PLAN.md -- Settings page with API key management, dark mode toggle, and first-launch flow
+- [x] 01-02-PLAN.md -- Python FastAPI backend with SQLite, sidecar lifecycle, and end-to-end IPC
+- [x] 01-03-PLAN.md -- Settings page with API key management, dark mode toggle, and first-launch flow
 
 ### Phase 2: Personality and Project Management
 **Goal**: Users can build a library of AI personalities and organize them into projects, all visible in the split-panel layout
@@ -47,11 +47,13 @@ Plans:
   2. User can edit and delete existing personalities from a persistent library
   3. User can create multiple projects and assign/remove personalities from each project
   4. Split-panel UI shows personality cards on the left and a chat area on the right, with a detail panel below the personality list
-**Plans**: TBD
+**Plans**: 4 plans
 
 Plans:
-- [ ] 02-01: TBD
-- [ ] 02-02: TBD
+- [ ] 02-01-PLAN.md -- Backend schema, personality/project/refine CRUD endpoints, TypeScript types
+- [ ] 02-02-PLAN.md -- Split-panel layout, project store, sidebar project switcher, first-launch flow
+- [ ] 02-03-PLAN.md -- Personality store, card/list/detail components, create/edit modal with prompt refinement
+- [ ] 02-04-PLAN.md -- Wire components into layout, end-to-end verification checkpoint
 
 ### Phase 3: Single-Agent Streaming Chat
 **Goal**: Users can have a real-time streaming conversation with a single personality that persists across app restarts
@@ -122,7 +124,7 @@ Phases execute in numeric order: 1 -> 2 -> 3 -> 4 -> 5 -> 6
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 1. Foundation and Infrastructure | 3/3 | Complete   | 2026-03-12 |
-| 2. Personality and Project Management | 0/2 | Not started | - |
+| 2. Personality and Project Management | 0/4 | Not started | - |
 | 3. Single-Agent Streaming Chat | 0/2 | Not started | - |
 | 4. Multi-Agent Orchestration | 0/3 | Not started | - |
 | 5. Knowledge and MCP Integration | 0/2 | Not started | - |
