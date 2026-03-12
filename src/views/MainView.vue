@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onMounted, ref } from "vue"
+import { onMounted, ref, watch } from "vue"
 import { useProjectStore } from "@/stores/projects"
 import { usePersonalityStore } from "@/stores/personalities"
 import SplitLayout from "@/components/layout/SplitLayout.vue"
@@ -17,9 +17,17 @@ const editingPersonality = ref<Personality | null>(null)
 
 onMounted(async () => {
   await projectStore.fetchAll()
+  await personalityStore.fetchAll()
   // Show welcome dialog if no projects exist after fetch
   if (projectStore.projects.length === 0) {
     showWelcome.value = true
+  }
+})
+
+// Re-fetch project personalities when current project changes
+watch(() => projectStore.currentProjectId, (newId) => {
+  if (newId) {
+    personalityStore.fetchForProject(newId)
   }
 })
 
@@ -28,7 +36,7 @@ function onFirstProjectCreated() {
 }
 
 function openModal(personality: Personality | null) {
-  editingPersonality.value = personality
+  editingPersonality.value = personality ? { ...personality } : null
   showModal.value = true
 }
 

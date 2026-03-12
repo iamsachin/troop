@@ -13,8 +13,6 @@ const projectStore = useProjectStore()
 
 const view = ref<"project" | "library">("project")
 const projectPersonalities = ref<Personality[]>([])
-const showModal = ref(false)
-const editingPersonality = ref<Personality | null>(null)
 
 const displayedPersonalities = computed(() => {
   if (view.value === "library") return personalityStore.libraryPersonalities
@@ -43,16 +41,6 @@ async function handleAssign(personalityId: string) {
 
 function handleSelect(personality: Personality) {
   personalityStore.select(personality.id)
-}
-
-function handleEdit(personality: Personality) {
-  editingPersonality.value = personality
-  showModal.value = true
-}
-
-function handleCreate() {
-  editingPersonality.value = null
-  showModal.value = true
 }
 
 async function handleDuplicate(personality: Personality) {
