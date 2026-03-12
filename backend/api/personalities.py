@@ -24,7 +24,7 @@ class PersonalityCreate(BaseModel):
     system_prompt_refined: str | None = None
     provider: Literal["openai", "anthropic"]
     model: str
-    talkativeness: int = Field(default=1, ge=0, le=2)
+    talkativeness: float = Field(default=0.5, ge=0.0, le=1.0)
 
 
 class PersonalityUpdate(BaseModel):
@@ -34,7 +34,7 @@ class PersonalityUpdate(BaseModel):
     system_prompt_refined: str | None = None
     provider: Literal["openai", "anthropic"] | None = None
     model: str | None = None
-    talkativeness: int | None = Field(default=None, ge=0, le=2)
+    talkativeness: float | None = Field(default=None, ge=0.0, le=1.0)
 
 
 class PersonalityResponse(BaseModel):
@@ -45,7 +45,7 @@ class PersonalityResponse(BaseModel):
     system_prompt_refined: str | None
     provider: str
     model: str
-    talkativeness: int
+    talkativeness: float
     created_at: str
     updated_at: str
 
