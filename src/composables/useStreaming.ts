@@ -1,0 +1,90 @@
+import { ref } from "vue"
+import { fetchEventSource } from "@microsoft/fetch-event-source"
+
+const STREAM_URL = "http://127.0.0.1:8008/api/chat/stream"
+
+export interface StreamPayload {
+  conversation_id: string
+  message_content: string
+  personality_id: string
+  provider: string
+  model: string
+  system_prompt: string
+  api_key: string
+  history: Array<{ role: string; content: string }>
+}
+
+export function useStreaming() {
+  const isStreaming = ref(false)
+  let controller: AbortController | null = null
+
+  async function streamChat(
+    payload: StreamPayload,
+    onDelta: (token: string) => void,
+    onDone: () => void,
+    onError: (error: Error) => void,
+  ) {
+    // Create a new AbortController for each stream (supports concurrent streams)
+    controller = new AbortController()
+    isStreaming.value = true
+
+    try {
+      await fetchEventSource(STREAM_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+        signal: controller.signal,
+        openWhenHidden: true, // keep streaming when tab is not focused
+
+        onmessage(event) {
+          if (event.data === "[DONE]") {
+            isStreaming.value = false
+            onDone()
+            return
+          }
+          try {
+            const parsed = JSON.parse(event.data) as { token?: string }
+            if (parsed.token) {
+              onDelta(parsed.token)
+            }
+          } catch {
+            // Non-JSON event data, treat as raw token
+            onDelta(event.data)
+          }
+        },
+
+        onclose() {
+          isStreaming.value = false
+          onDone()
+        },
+
+        onerror(err) {
+          isStreaming.value = false
+          // If aborted by user, don't treat as error
+          if (controller?.signal.aborted) return
+          onError(err instanceof Error ? err : new Error(String(err)))
+          // Returning throws prevents retry
+          throw err
+        },
+      })
+    } catch (err) {
+      // fetchEventSource throws on abort -- that's expected
+      if (controller?.signal.aborted) {
+        isStreaming.value = false
+        return
+      }
+      isStreaming.value = false
+      onError(err instanceof Error ? err : new Error(String(err)))
+    }
+  }
+
+  function stopStreaming() {
+    if (controller) {
+      controller.abort()
+      controller = null
+    }
+    isStreaming.value = false
+  }
+
+  return { isStreaming, streamChat, stopStreaming }
+}
