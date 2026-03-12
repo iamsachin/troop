@@ -1,0 +1,4 @@
+#!/bin/bash
+# Dev shim: runs the Python backend directly instead of a PyInstaller binary
+DIR="$(cd "$(dirname "$0")/../../.." && pwd)"
+exec "$DIR/backend/.venv/bin/python" "$DIR/backend/main.py" "$@"

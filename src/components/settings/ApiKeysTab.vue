@@ -70,7 +70,9 @@ async function handleValidate(state: ProviderState) {
 
   state.isValidating = true
   try {
+    console.log("[validate] calling validateKey for", state.provider)
     const result = await validateKey(state.provider, state.keyInput.trim())
+    console.log("[validate] result:", JSON.stringify(result))
     if (result.valid) {
       await saveKey(state.provider, state.keyInput.trim())
       state.savedKey = state.keyInput.trim()
@@ -88,6 +90,7 @@ async function handleValidate(state: ProviderState) {
       toast.error(`Invalid API key: ${result.error || "Unknown error"}`)
     }
   } catch (err) {
+    console.error("[validate] error:", err)
     toast.error(`Validation failed: ${err instanceof Error ? err.message : String(err)}`)
   } finally {
     state.isValidating = false

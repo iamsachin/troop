@@ -42,9 +42,6 @@ function handleRetry() {
     @view-logs="() => {/* placeholder */}"
   />
 
-  <!-- Toast notifications -->
-  <Toaster position="bottom-right" :theme="'dark'" rich-colors />
-
   <!-- Connected (or reconnecting with non-blocking banner) -->
   <AppShell
     v-else
@@ -53,4 +50,7 @@ function handleRetry() {
   >
     <RouterView />
   </AppShell>
+
+  <!-- Toast notifications -->
+  <Toaster position="bottom-right" :theme="'dark'" rich-colors />
 </template>

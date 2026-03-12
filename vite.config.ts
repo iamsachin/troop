@@ -14,6 +14,7 @@ export default defineConfig({
   // Prevent vite from obscuring rust errors
   clearScreen: false,
   server: {
+    port: 1420,
     // Tauri expects a fixed port, fail if that port is not available
     strictPort: true,
   },
