@@ -1,5 +1,5 @@
 import { defineStore } from "pinia"
-import { ref } from "vue"
+import { ref, computed } from "vue"
 import { invoke } from "@tauri-apps/api/core"
 import { toast } from "vue-sonner"
 import type { Message } from "@/types/models"
@@ -8,6 +8,13 @@ export const useMessageStore = defineStore("messages", () => {
   const messages = ref<Message[]>([])
   const loading = ref(false)
   const streamingMessageId = ref<string | null>(null)
+
+  /** The personality ID currently streaming a response (null if idle). */
+  const streamingPersonalityId = computed(() => {
+    if (!streamingMessageId.value) return null
+    const msg = messages.value.find(m => m.id === streamingMessageId.value)
+    return msg?.personality_id ?? null
+  })
 
   // --- Actions ---
 
@@ -112,6 +119,7 @@ export const useMessageStore = defineStore("messages", () => {
     messages,
     loading,
     streamingMessageId,
+    streamingPersonalityId,
     fetchForConversation,
     addUserMessage,
     addAssistantMessage,

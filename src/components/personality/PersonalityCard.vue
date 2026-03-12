@@ -1,5 +1,7 @@
 <script setup lang="ts">
+import { computed } from "vue"
 import type { Personality } from "@/types/models"
+import { useMessageStore } from "@/stores/messages"
 import AvatarCircle from "./AvatarCircle.vue"
 import ModelBadge from "./ModelBadge.vue"
 import {
@@ -9,11 +11,14 @@ import {
   ContextMenuTrigger,
 } from "@/components/ui/context-menu"
 
-defineProps<{
+const props = defineProps<{
   personality: Personality
   selected?: boolean
   projectView?: boolean
 }>()
+
+const messageStore = useMessageStore()
+const isStreaming = computed(() => messageStore.streamingPersonalityId === props.personality.id)
 
 const emit = defineEmits<{
   select: []
@@ -32,7 +37,14 @@ const emit = defineEmits<{
         @click="emit('select')"
         @dblclick="emit('edit')"
       >
-        <AvatarCircle :name="personality.name" :color="personality.avatar_color" size="sm" />
+        <div class="relative">
+          <AvatarCircle :name="personality.name" :color="personality.avatar_color" size="sm" />
+          <span
+            v-if="isStreaming"
+            class="absolute inset-0 animate-ping rounded-full opacity-40"
+            :style="{ backgroundColor: personality.avatar_color }"
+          />
+        </div>
         <div class="flex flex-col gap-0.5 min-w-0 flex-1">
           <span class="text-sm font-medium truncate">{{ personality.name }}</span>
           <ModelBadge :provider="personality.provider" :model="personality.model" />
