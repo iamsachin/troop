@@ -32,6 +32,12 @@ class ChatStreamRequest(BaseModel):
     history: list[HistoryMessage]
 
 
+class ChatNameRequest(BaseModel):
+    message: str
+    provider: str  # "openai" or "anthropic"
+    api_key: str
+
+
 # ---------------------------------------------------------------------------
 # SSE helpers
 # ---------------------------------------------------------------------------
@@ -161,3 +167,60 @@ async def chat_stream(request: ChatStreamRequest):
             "X-Accel-Buffering": "no",
         },
     )
+
+
+# ---------------------------------------------------------------------------
+# Auto-naming endpoint
+# ---------------------------------------------------------------------------
+
+NAME_SYSTEM_PROMPT = (
+    "Generate a short 3-5 word title for this conversation based on the "
+    "user's message. Return only the title, nothing else."
+)
+
+
+@router.post("/name")
+async def chat_name(request: ChatNameRequest):
+    """Generate a short conversation title from the first user message."""
+    try:
+        async with httpx.AsyncClient(timeout=15.0) as client:
+            if request.provider == "openai":
+                resp = await client.post(
+                    "https://api.openai.com/v1/chat/completions",
+                    headers={"Authorization": f"Bearer {request.api_key}"},
+                    json={
+                        "model": "gpt-4o-mini",
+                        "messages": [
+                            {"role": "system", "content": NAME_SYSTEM_PROMPT},
+                            {"role": "user", "content": request.message},
+                        ],
+                        "max_tokens": 20,
+                    },
+                )
+                data = resp.json()
+                title = data["choices"][0]["message"]["content"].strip().strip('"')
+            elif request.provider == "anthropic":
+                resp = await client.post(
+                    "https://api.anthropic.com/v1/messages",
+                    headers={
+                        "x-api-key": request.api_key,
+                        "anthropic-version": "2023-06-01",
+                        "content-type": "application/json",
+                    },
+                    json={
+                        "model": "claude-3-haiku-20240307",
+                        "max_tokens": 20,
+                        "system": NAME_SYSTEM_PROMPT,
+                        "messages": [
+                            {"role": "user", "content": request.message},
+                        ],
+                    },
+                )
+                data = resp.json()
+                title = data["content"][0]["text"].strip().strip('"')
+            else:
+                return {"title": "New Conversation"}
+
+            return {"title": title[:60]}  # cap length
+    except Exception:
+        return {"title": "New Conversation"}

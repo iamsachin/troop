@@ -2,14 +2,17 @@
 import { onMounted, ref, watch } from "vue"
 import { useProjectStore } from "@/stores/projects"
 import { usePersonalityStore } from "@/stores/personalities"
+import { useConversationStore } from "@/stores/conversations"
 import SplitLayout from "@/components/layout/SplitLayout.vue"
 import CreateProjectDialog from "@/components/project/CreateProjectDialog.vue"
 import PersonalityList from "@/components/personality/PersonalityList.vue"
 import PersonalityModal from "@/components/personality/PersonalityModal.vue"
+import ChatPanel from "@/components/chat/ChatPanel.vue"
 import type { Personality } from "@/types/models"
 
 const projectStore = useProjectStore()
 const personalityStore = usePersonalityStore()
+const conversationStore = useConversationStore()
 const showWelcome = ref(false)
 const showModal = ref(false)
 const editingPersonality = ref<Personality | null>(null)
@@ -24,10 +27,11 @@ onMounted(async () => {
   }
 })
 
-// Re-fetch project personalities when current project changes
+// Re-fetch project personalities and conversations when current project changes
 watch(() => projectStore.currentProjectId, (newId) => {
   if (newId) {
     personalityStore.fetchForProject(newId)
+    conversationStore.fetchForProject(newId)
   }
 })
 
@@ -56,6 +60,9 @@ async function handleSaved(personality: Personality) {
         <PersonalityList
           @open-modal="openModal"
         />
+      </template>
+      <template #chat>
+        <ChatPanel />
       </template>
     </SplitLayout>
 

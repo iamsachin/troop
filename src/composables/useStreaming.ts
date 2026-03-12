@@ -43,9 +43,26 @@ export function useStreaming() {
             return
           }
           try {
-            const parsed = JSON.parse(event.data) as { token?: string }
-            if (parsed.token) {
-              onDelta(parsed.token)
+            const parsed = JSON.parse(event.data) as {
+              type?: string
+              text?: string
+              token?: string
+              message?: string
+            }
+            if (parsed.type === "done") {
+              isStreaming.value = false
+              onDone()
+              return
+            }
+            if (parsed.type === "error") {
+              isStreaming.value = false
+              onError(new Error(parsed.message ?? "Stream error"))
+              return
+            }
+            // Support both {text} (backend SSE) and {token} (legacy) field names
+            const delta = parsed.text ?? parsed.token
+            if (delta) {
+              onDelta(delta)
             }
           } catch {
             // Non-JSON event data, treat as raw token
