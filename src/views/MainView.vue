@@ -1,15 +1,34 @@
 <script setup lang="ts">
+import { onMounted, ref } from "vue"
+import { useProjectStore } from "@/stores/projects"
+import SplitLayout from "@/components/layout/SplitLayout.vue"
+import CreateProjectDialog from "@/components/project/CreateProjectDialog.vue"
+
+const projectStore = useProjectStore()
+const showWelcome = ref(false)
+
+onMounted(async () => {
+  await projectStore.fetchAll()
+  // Show welcome dialog if no projects exist after fetch
+  if (projectStore.projects.length === 0) {
+    showWelcome.value = true
+  }
+})
+
+function onFirstProjectCreated() {
+  showWelcome.value = false
+}
 </script>
 
 <template>
-  <div class="flex h-full items-center justify-center p-8">
-    <div class="text-center">
-      <h1 class="text-2xl font-semibold tracking-tight text-foreground">
-        Welcome to Troop
-      </h1>
-      <p class="mt-2 text-sm text-muted-foreground">
-        Your AI collaboration workspace
-      </p>
-    </div>
+  <div class="h-full">
+    <SplitLayout />
+
+    <!-- First-launch welcome dialog -->
+    <CreateProjectDialog
+      v-model:open="showWelcome"
+      :first-launch="true"
+      @created="onFirstProjectCreated"
+    />
   </div>
 </template>

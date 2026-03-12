@@ -77,19 +77,34 @@ async fn check_backend_health() -> Result<String, String> {
 
 /// Generic proxy: forwards a request to the Python backend.
 /// Enables Vue to call any Python endpoint through Tauri.
+/// Supports method override via `method` parameter (GET, POST, PUT, DELETE).
+/// Defaults to GET when no body, POST when body is present.
 #[tauri::command]
-async fn proxy_request(path: String, body: Option<String>) -> Result<String, String> {
+async fn proxy_request(
+    path: String,
+    body: Option<String>,
+    method: Option<String>,
+) -> Result<String, String> {
     let client = reqwest::Client::new();
     let url = format!("http://127.0.0.1:8008/{}", path.trim_start_matches('/'));
 
-    let request = if let Some(body_str) = body {
-        client
-            .post(&url)
-            .header("content-type", "application/json")
-            .body(body_str)
-    } else {
-        client.get(&url)
+    let effective_method = method
+        .unwrap_or_else(|| if body.is_some() { "POST".to_string() } else { "GET".to_string() });
+
+    let mut request = match effective_method.to_uppercase().as_str() {
+        "GET" => client.get(&url),
+        "POST" => client.post(&url),
+        "PUT" => client.put(&url),
+        "DELETE" => client.delete(&url),
+        "PATCH" => client.patch(&url),
+        _ => return Err(format!("Unsupported HTTP method: {}", effective_method)),
     };
+
+    if let Some(body_str) = body {
+        request = request
+            .header("content-type", "application/json")
+            .body(body_str);
+    }
 
     let resp = request
         .timeout(std::time::Duration::from_secs(30))
