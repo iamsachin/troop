@@ -49,9 +49,9 @@ Requirements for initial release. Each maps to roadmap phases.
 
 ### Settings
 
-- [ ] **SETT-01**: User can configure OpenAI API key with validation
-- [ ] **SETT-02**: User can configure Anthropic API key with validation
-- [ ] **SETT-03**: API keys stored securely (OS keychain)
+- [x] **SETT-01**: User can configure OpenAI API key with validation
+- [x] **SETT-02**: User can configure Anthropic API key with validation
+- [x] **SETT-03**: API keys stored securely (OS keychain)
 
 ### UI/UX
 
@@ -108,9 +108,9 @@ Which phases cover which requirements. Updated during roadmap creation.
 | FOUND-03 | Phase 1 | Complete |
 | FOUND-04 | Phase 1 | Complete |
 | FOUND-05 | Phase 1 | Complete |
-| SETT-01 | Phase 1 | Pending |
-| SETT-02 | Phase 1 | Pending |
-| SETT-03 | Phase 1 | Pending |
+| SETT-01 | Phase 1 | Complete |
+| SETT-02 | Phase 1 | Complete |
+| SETT-03 | Phase 1 | Complete |
 | UIUX-03 | Phase 1 | Complete |
 | PERS-01 | Phase 2 | Pending |
 | PERS-02 | Phase 2 | Pending |
