@@ -325,6 +325,7 @@ watch(() => projectStore.currentProjectId, () => {
     <!-- Input area -->
     <ChatInput
       :disabled="inputDisabled"
+      :personalities="enabledPersonalities"
       @send="handleSend"
     />
   </div>
