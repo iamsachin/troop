@@ -25,7 +25,7 @@ Requirements for initial release. Each maps to roadmap phases.
 - [ ] **PERS-06**: User can configure MCP servers per personality for tool access and context
 - [ ] **PERS-07**: User can set token/message limits per personality
 - [ ] **PERS-08**: Personality goes silent when limit is hit until manually re-enabled or next conversation
-- [ ] **PERS-09**: User can view personality activity panel showing logs, token usage, model info, and current status
+- [x] **PERS-09**: User can view personality activity panel showing logs, token usage, model info, and current status
 
 ### Projects
 
@@ -38,12 +38,12 @@ Requirements for initial release. Each maps to roadmap phases.
 - [x] **CHAT-01**: User can send messages in a project's group chat
 - [x] **CHAT-02**: Active personalities respond with streaming tokens in real-time
 - [x] **CHAT-03**: Each personality's response appears as a separate threaded message with avatar and name
-- [ ] **CHAT-04**: Personalities use relevance-based routing — each decides if a message is relevant before responding
+- [x] **CHAT-04**: Personalities use relevance-based routing — each decides if a message is relevant before responding
 - [ ] **CHAT-05**: User can @mention specific personalities to direct questions to them
-- [ ] **CHAT-06**: User can toggle personalities on/off mid-conversation
+- [x] **CHAT-06**: User can toggle personalities on/off mid-conversation
 - [x] **CHAT-07**: Conversation history persists in SQLite across app restarts
 - [x] **CHAT-08**: Messages render markdown with syntax-highlighted code blocks and copy button
-- [ ] **CHAT-09**: Per-personality error handling — one failed API call does not break the whole chat
+- [x] **CHAT-09**: Per-personality error handling — one failed API call does not break the whole chat
 - [ ] **CHAT-10**: User can edit their last message and regenerate personality responses
 - [ ] **CHAT-11**: Chat-level tools (web fetch/crawl) preprocess links/URLs before personalities react to the content
 
@@ -126,13 +126,13 @@ Which phases cover which requirements. Updated during roadmap creation.
 | CHAT-03 | Phase 3 | Complete |
 | CHAT-07 | Phase 3 | Complete |
 | CHAT-08 | Phase 3 | Complete |
-| CHAT-04 | Phase 4 | Pending |
+| CHAT-04 | Phase 4 | Complete |
 | CHAT-05 | Phase 4 | Pending |
-| CHAT-06 | Phase 4 | Pending |
-| CHAT-09 | Phase 4 | Pending |
+| CHAT-06 | Phase 4 | Complete |
+| CHAT-09 | Phase 4 | Complete |
 | PERS-07 | Phase 4 | Pending |
 | PERS-08 | Phase 4 | Pending |
-| PERS-09 | Phase 4 | Pending |
+| PERS-09 | Phase 4 | Complete |
 | PERS-05 | Phase 5 | Pending |
 | PERS-06 | Phase 5 | Pending |
 | CHAT-11 | Phase 5 | Pending |
