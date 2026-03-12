@@ -53,13 +53,7 @@ export const useMessageStore = defineStore("messages", () => {
         body: JSON.stringify({ role: "assistant", personality_id: personalityId, content }),
       })
       const created = JSON.parse(response) as Message
-      // Replace the placeholder if it exists, otherwise push
-      const idx = messages.value.findIndex(m => m.id === created.id)
-      if (idx !== -1) {
-        messages.value[idx] = created
-      } else {
-        messages.value.push(created)
-      }
+      // Don't push to local array — caller uses finalizeMessage to replace the streaming placeholder
       return created
     } catch (err) {
       toast.error("Failed to save assistant message")

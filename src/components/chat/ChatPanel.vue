@@ -117,8 +117,18 @@ async function handleSend(content: string) {
     .slice(-50)
     .map(m => ({ role: m.role, content: m.content }))
 
-  // 6. Build payload
-  const systemPrompt = personality.system_prompt_refined ?? personality.system_prompt_raw
+  // 6. Build payload with talkativeness-aware system prompt
+  const basePrompt = personality.system_prompt_refined ?? personality.system_prompt_raw
+  const talkativeness = personality.talkativeness ?? 0.5
+  let toneGuide = ""
+  if (talkativeness <= 0.3) {
+    toneGuide = "\n\nKeep responses very brief — 1-2 sentences max. Be direct and concise."
+  } else if (talkativeness <= 0.6) {
+    toneGuide = "\n\nRespond conversationally, like a colleague in a discussion. Keep answers focused — a short paragraph at most. Avoid long lists or exhaustive explanations. Ask follow-up questions to keep the conversation flowing naturally."
+  } else {
+    toneGuide = "\n\nRespond naturally and conversationally, like a knowledgeable colleague. Give thorough but readable answers — use short paragraphs, not giant walls of text. Break up ideas and engage with follow-up thoughts rather than dumping everything at once."
+  }
+  const systemPrompt = basePrompt + toneGuide
   const payload: StreamPayload = {
     conversation_id: conversationId,
     message_content: content,
