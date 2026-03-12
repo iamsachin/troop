@@ -299,7 +299,7 @@ watch(
             :date="group.date"
           />
           <ChatMessage
-            v-else-if="group.type === 'message' && group.messageIndex !== undefined"
+            v-else-if="group.type === 'message' && group.messageIndex !== undefined && !(messageStore.messages[group.messageIndex].id === messageStore.streamingMessageId && !messageStore.messages[group.messageIndex].content)"
             :message="messageStore.messages[group.messageIndex]"
             :personality="getPersonalityForMessage(messageStore.messages[group.messageIndex].personality_id)"
             :is-streaming="messageStore.messages[group.messageIndex].id === messageStore.streamingMessageId"
