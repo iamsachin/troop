@@ -33,20 +33,27 @@ const emit = defineEmits<{
     <ContextMenuTrigger as-child>
       <div
         class="flex items-center gap-3 rounded-lg p-3 cursor-pointer transition-colors hover:bg-accent/50"
-        :class="selected ? 'ring-2 ring-primary bg-accent/30' : ''"
+        :class="[
+          selected ? 'ring-2 ring-primary bg-accent/30' : '',
+          isStreaming ? 'streaming-card' : '',
+        ]"
+        :style="isStreaming ? { '--stream-color': personality.avatar_color } as any : undefined"
         @click="emit('select')"
         @dblclick="emit('edit')"
       >
-        <div class="relative">
+        <div class="relative shrink-0">
           <AvatarCircle :name="personality.name" :color="personality.avatar_color" size="sm" />
           <span
             v-if="isStreaming"
-            class="absolute inset-0 animate-ping rounded-full opacity-40"
-            :style="{ backgroundColor: personality.avatar_color }"
+            class="absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full border-2 border-background animate-pulse"
+            :style="{ backgroundColor: '#22c55e' }"
           />
         </div>
         <div class="flex flex-col gap-0.5 min-w-0 flex-1">
-          <span class="text-sm font-medium truncate">{{ personality.name }}</span>
+          <div class="flex items-center gap-1.5">
+            <span class="text-sm font-medium truncate">{{ personality.name }}</span>
+            <span v-if="isStreaming" class="text-[10px] text-emerald-400 animate-pulse shrink-0">typing...</span>
+          </div>
           <ModelBadge :provider="personality.provider" :model="personality.model" />
         </div>
       </div>
@@ -64,3 +71,9 @@ const emit = defineEmits<{
     </ContextMenuContent>
   </ContextMenu>
 </template>
+
+<style scoped>
+.streaming-card {
+  background-color: color-mix(in srgb, var(--stream-color) 8%, transparent);
+}
+</style>
