@@ -13,7 +13,7 @@ Troop delivers a desktop AI collaboration app where users assemble specialized A
 Decimal phases appear between their surrounding integers in numeric order.
 
 - [x] **Phase 1: Foundation and Infrastructure** - Three-tier app skeleton with IPC, SQLite, API key management, and dark mode (completed 2026-03-12)
-- [ ] **Phase 2: Personality and Project Management** - Full personality CRUD, project management, and split-panel UI layout
+- [x] **Phase 2: Personality and Project Management** - Full personality CRUD, project management, and split-panel UI layout (completed 2026-03-12)
 - [ ] **Phase 3: Single-Agent Streaming Chat** - Working chat with one personality streaming responses in real-time
 - [ ] **Phase 4: Multi-Agent Orchestration** - Group chat with relevance-based routing, mentions, toggles, and per-personality monitoring
 - [ ] **Phase 5: Knowledge and MCP Integration** - File/link knowledge attachment and MCP tool configuration per personality
@@ -124,7 +124,7 @@ Phases execute in numeric order: 1 -> 2 -> 3 -> 4 -> 5 -> 6
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 1. Foundation and Infrastructure | 3/3 | Complete   | 2026-03-12 |
-| 2. Personality and Project Management | 3/4 | In Progress|  |
+| 2. Personality and Project Management | 4/4 | Complete   | 2026-03-12 |
 | 3. Single-Agent Streaming Chat | 0/2 | Not started | - |
 | 4. Multi-Agent Orchestration | 0/3 | Not started | - |
 | 5. Knowledge and MCP Integration | 0/2 | Not started | - |
