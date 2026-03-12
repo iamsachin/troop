@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { RouterLink, useRoute } from "vue-router"
 import { Icon } from "@iconify/vue"
-import { computed } from "vue"
 import StatusDot from "./StatusDot.vue"
 import type { ConnectionStatus } from "./StatusDot.vue"
+import ProjectSwitcher from "@/components/project/ProjectSwitcher.vue"
 
 defineProps<{
   connectionStatus: ConnectionStatus
@@ -27,6 +27,9 @@ function isActive(path: string) {
     <div class="flex items-center gap-2 px-4 py-5">
       <span class="text-lg font-semibold tracking-tight">Troop</span>
     </div>
+
+    <!-- Project switcher -->
+    <ProjectSwitcher />
 
     <!-- Navigation -->
     <nav class="flex-1 px-2 space-y-0.5">
