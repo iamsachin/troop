@@ -14,7 +14,7 @@ Decimal phases appear between their surrounding integers in numeric order.
 
 - [x] **Phase 1: Foundation and Infrastructure** - Three-tier app skeleton with IPC, SQLite, API key management, and dark mode (completed 2026-03-12)
 - [x] **Phase 2: Personality and Project Management** - Full personality CRUD, project management, and split-panel UI layout (completed 2026-03-12)
-- [ ] **Phase 3: Single-Agent Streaming Chat** - Working chat with one personality streaming responses in real-time
+- [x] **Phase 3: Single-Agent Streaming Chat** - Working chat with one personality streaming responses in real-time (completed 2026-03-12)
 - [ ] **Phase 4: Multi-Agent Orchestration** - Group chat with relevance-based routing, mentions, toggles, and per-personality monitoring
 - [ ] **Phase 5: Knowledge and MCP Integration** - File/link knowledge attachment and MCP tool configuration per personality
 - [ ] **Phase 6: Polish and Distribution** - Message editing, conversation export/search, keyboard shortcuts, and production packaging
@@ -51,9 +51,9 @@ Plans:
 
 Plans:
 - [x] 02-01-PLAN.md -- Backend schema, personality/project/refine CRUD endpoints, TypeScript types
-- [ ] 02-02-PLAN.md -- Split-panel layout, project store, sidebar project switcher, first-launch flow
-- [ ] 02-03-PLAN.md -- Personality store, card/list/detail components, create/edit modal with prompt refinement
-- [ ] 02-04-PLAN.md -- Wire components into layout, end-to-end verification checkpoint
+- [x] 02-02-PLAN.md -- Split-panel layout, project store, sidebar project switcher, first-launch flow
+- [x] 02-03-PLAN.md -- Personality store, card/list/detail components, create/edit modal with prompt refinement
+- [x] 02-04-PLAN.md -- Wire components into layout, end-to-end verification checkpoint
 
 ### Phase 3: Single-Agent Streaming Chat
 **Goal**: Users can have a real-time streaming conversation with a single personality that persists across app restarts
@@ -67,9 +67,9 @@ Plans:
 **Plans**: 3 plans
 
 Plans:
-- [ ] 03-01-PLAN.md -- Backend: conversation/message CRUD + SSE streaming endpoint for OpenAI/Anthropic
-- [ ] 03-02-PLAN.md -- Frontend foundation: types, stores, composables (streaming, auto-scroll, markdown renderer)
-- [ ] 03-03-PLAN.md -- Chat UI components wired into SplitLayout with full streaming orchestration
+- [x] 03-01-PLAN.md -- Backend: conversation/message CRUD + SSE streaming endpoint for OpenAI/Anthropic
+- [x] 03-02-PLAN.md -- Frontend foundation: types, stores, composables (streaming, auto-scroll, markdown renderer)
+- [x] 03-03-PLAN.md -- Chat UI components wired into SplitLayout with full streaming orchestration
 
 ### Phase 4: Multi-Agent Orchestration
 **Goal**: Users can converse with multiple personalities simultaneously, each responding based on relevance to the message
@@ -126,7 +126,7 @@ Phases execute in numeric order: 1 -> 2 -> 3 -> 4 -> 5 -> 6
 |-------|----------------|--------|-----------|
 | 1. Foundation and Infrastructure | 3/3 | Complete   | 2026-03-12 |
 | 2. Personality and Project Management | 4/4 | Complete   | 2026-03-12 |
-| 3. Single-Agent Streaming Chat | 0/3 | Not started | - |
+| 3. Single-Agent Streaming Chat | 3/3 | Complete   | 2026-03-12 |
 | 4. Multi-Agent Orchestration | 0/3 | Not started | - |
 | 5. Knowledge and MCP Integration | 0/2 | Not started | - |
 | 6. Polish and Distribution | 0/2 | Not started | - |
