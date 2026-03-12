@@ -36,13 +36,13 @@ Requirements for initial release. Each maps to roadmap phases.
 ### Group Chat
 
 - [ ] **CHAT-01**: User can send messages in a project's group chat
-- [ ] **CHAT-02**: Active personalities respond with streaming tokens in real-time
+- [x] **CHAT-02**: Active personalities respond with streaming tokens in real-time
 - [ ] **CHAT-03**: Each personality's response appears as a separate threaded message with avatar and name
 - [ ] **CHAT-04**: Personalities use relevance-based routing — each decides if a message is relevant before responding
 - [ ] **CHAT-05**: User can @mention specific personalities to direct questions to them
 - [ ] **CHAT-06**: User can toggle personalities on/off mid-conversation
 - [ ] **CHAT-07**: Conversation history persists in SQLite across app restarts
-- [ ] **CHAT-08**: Messages render markdown with syntax-highlighted code blocks and copy button
+- [x] **CHAT-08**: Messages render markdown with syntax-highlighted code blocks and copy button
 - [ ] **CHAT-09**: Per-personality error handling — one failed API call does not break the whole chat
 - [ ] **CHAT-10**: User can edit their last message and regenerate personality responses
 - [ ] **CHAT-11**: Chat-level tools (web fetch/crawl) preprocess links/URLs before personalities react to the content
@@ -122,10 +122,10 @@ Which phases cover which requirements. Updated during roadmap creation.
 | UIUX-01 | Phase 2 | Complete |
 | UIUX-02 | Phase 2 | Deferred |
 | CHAT-01 | Phase 3 | Pending |
-| CHAT-02 | Phase 3 | Pending |
+| CHAT-02 | Phase 3 | Complete |
 | CHAT-03 | Phase 3 | Pending |
 | CHAT-07 | Phase 3 | Pending |
-| CHAT-08 | Phase 3 | Pending |
+| CHAT-08 | Phase 3 | Complete |
 | CHAT-04 | Phase 4 | Pending |
 | CHAT-05 | Phase 4 | Pending |
 | CHAT-06 | Phase 4 | Pending |
