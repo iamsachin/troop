@@ -39,7 +39,7 @@ Requirements for initial release. Each maps to roadmap phases.
 - [x] **CHAT-02**: Active personalities respond with streaming tokens in real-time
 - [x] **CHAT-03**: Each personality's response appears as a separate threaded message with avatar and name
 - [x] **CHAT-04**: Personalities use relevance-based routing — each decides if a message is relevant before responding
-- [ ] **CHAT-05**: User can @mention specific personalities to direct questions to them
+- [x] **CHAT-05**: User can @mention specific personalities to direct questions to them
 - [x] **CHAT-06**: User can toggle personalities on/off mid-conversation
 - [x] **CHAT-07**: Conversation history persists in SQLite across app restarts
 - [x] **CHAT-08**: Messages render markdown with syntax-highlighted code blocks and copy button
@@ -127,7 +127,7 @@ Which phases cover which requirements. Updated during roadmap creation.
 | CHAT-07 | Phase 3 | Complete |
 | CHAT-08 | Phase 3 | Complete |
 | CHAT-04 | Phase 4 | Complete |
-| CHAT-05 | Phase 4 | Pending |
+| CHAT-05 | Phase 4 | Complete |
 | CHAT-06 | Phase 4 | Complete |
 | CHAT-09 | Phase 4 | Complete |
 | PERS-07 | Phase 4 | Complete |

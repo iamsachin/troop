@@ -3,15 +3,15 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: in-progress
-stopped_at: Completed 04-01-PLAN.md
-last_updated: "2026-03-12T17:27:00Z"
-last_activity: 2026-03-12 -- Completed Plan 04-01 (Backend orchestration endpoint and relevance service)
+stopped_at: Completed 04-04-PLAN.md
+last_updated: "2026-03-12T18:03:00Z"
+last_activity: 2026-03-12 -- Completed Plan 04-04 (@mention system with autocomplete and chip rendering)
 progress:
   total_phases: 6
-  completed_phases: 3
-  total_plans: 14
-  completed_plans: 11
-  percent: 79
+  completed_phases: 4
+  total_plans: 18
+  completed_plans: 14
+  percent: 78
 ---
 
 # Project State
@@ -25,19 +25,19 @@ See: .planning/PROJECT.md (updated 2026-03-11)
 
 ## Current Position
 
-Phase: 4 of 6 (Multi-Agent Orchestration)
-Plan: 1 of 4 in current phase
+Phase: 5 of 6 (Knowledge and MCP Integration)
+Plan: 0 of 2 in current phase
 Status: In Progress
-Last activity: 2026-03-12 -- Completed Plan 04-01 (Backend orchestration endpoint and relevance service)
+Last activity: 2026-03-12 -- Completed Plan 04-04 (@mention system with autocomplete and chip rendering)
 
-Progress: [████████░░] 79%
+Progress: [████████░░] 78%
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 12
+- Total plans completed: 14
 - Average duration: 9min
-- Total execution time: 1.70 hours
+- Total execution time: 1.83 hours
 
 **By Phase:**
 
@@ -58,6 +58,7 @@ Progress: [████████░░] 79%
 | Phase 03 P02 | 4min | 2 tasks | 9 files |
 | Phase 03 P03 | 25min | 3 tasks | 12 files |
 | Phase 04 P02 | 4min | 2 tasks | 5 files |
+| Phase 04 P04 | 8min | 2 tasks | 6 files |
 
 ## Accumulated Context
 
@@ -110,6 +111,9 @@ Recent decisions affecting current work:
 - 04-02: Backward-compatible streamingMessageId/streamingPersonalityId computed from Map for existing components
 - 04-02: Accumulated content tracked per-personality in composable for save-on-finalize
 - 04-02: Error messages rendered inline as finalized placeholder messages with [Error: ...] content
+- 04-04: Mention syntax @[Name](id) stored in raw text, parsed on render into colored chips
+- 04-04: MentionPopup positioned below textarea (not at caret) to avoid complexity
+- 04-04: @all chip uses indigo primary color to distinguish from personality-specific chips
 
 ### Pending Todos
 
@@ -124,6 +128,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-03-12T17:27:00Z
-Stopped at: Completed 04-01-PLAN.md
-Resume file: .planning/phases/04-multi-agent-orchestration/04-01-SUMMARY.md
+Last session: 2026-03-12T18:03:00Z
+Stopped at: Completed 04-04-PLAN.md
+Resume file: .planning/phases/04-multi-agent-orchestration/04-04-SUMMARY.md
