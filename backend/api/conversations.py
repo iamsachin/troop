@@ -141,6 +141,57 @@ async def delete_conversation(conversation_id: str):
 # ---------------------------------------------------------------------------
 
 
+# ---------------------------------------------------------------------------
+# Usage endpoints
+# ---------------------------------------------------------------------------
+
+
+@router.get("/{conversation_id}/usage")
+async def get_usage(conversation_id: str):
+    """Return personality usage data for a conversation, joined with personality limits."""
+    db = await get_db()
+    try:
+        # Validate conversation exists
+        cursor = await db.execute(
+            "SELECT id FROM conversations WHERE id = ?", (conversation_id,)
+        )
+        if await cursor.fetchone() is None:
+            raise HTTPException(status_code=404, detail="Conversation not found")
+
+        cursor = await db.execute(
+            """SELECT cpu.personality_id, cpu.tokens_used, cpu.messages_sent,
+                      p.token_limit, p.message_limit
+               FROM conversation_personality_usage cpu
+               JOIN personalities p ON cpu.personality_id = p.id
+               WHERE cpu.conversation_id = ?""",
+            (conversation_id,),
+        )
+        rows = await cursor.fetchall()
+        return [dict(row) for row in rows]
+    finally:
+        await db.close()
+
+
+@router.delete("/{conversation_id}/usage/{personality_id}")
+async def delete_usage(conversation_id: str, personality_id: str):
+    """Delete usage data for a personality in a conversation (idempotent)."""
+    db = await get_db()
+    try:
+        await db.execute(
+            "DELETE FROM conversation_personality_usage WHERE conversation_id = ? AND personality_id = ?",
+            (conversation_id, personality_id),
+        )
+        await db.commit()
+        return {"status": "deleted"}
+    finally:
+        await db.close()
+
+
+# ---------------------------------------------------------------------------
+# Message endpoints
+# ---------------------------------------------------------------------------
+
+
 @router.get("/{conversation_id}/messages", response_model=list[MessageResponse])
 async def list_messages(conversation_id: str):
     """Return all messages for a conversation, ordered by created_at ASC."""
