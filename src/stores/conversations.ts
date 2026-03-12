@@ -20,7 +20,7 @@ export const useConversationStore = defineStore("conversations", () => {
     loading.value = true
     try {
       const response = await invoke<string>("proxy_request", {
-        path: `api/projects/${projectId}/conversations`,
+        path: `api/conversations?project_id=${projectId}`,
       })
       conversations.value = JSON.parse(response)
     } catch (err) {
@@ -34,7 +34,7 @@ export const useConversationStore = defineStore("conversations", () => {
   async function create(projectId: string): Promise<Conversation | null> {
     try {
       const response = await invoke<string>("proxy_request", {
-        path: `api/projects/${projectId}/conversations`,
+        path: "api/conversations",
         body: JSON.stringify({ project_id: projectId }),
       })
       const created = JSON.parse(response) as Conversation
@@ -52,7 +52,7 @@ export const useConversationStore = defineStore("conversations", () => {
       const response = await invoke<string>("proxy_request", {
         path: `api/conversations/${id}`,
         body: JSON.stringify({ title }),
-        method: "PUT",
+        method: "PATCH",
       })
       const updated = JSON.parse(response) as Conversation
       const idx = conversations.value.findIndex(c => c.id === id)
