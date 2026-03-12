@@ -46,7 +46,7 @@ const name = ref("")
 const avatarColor = ref(AVATAR_COLORS[6]) // indigo default
 const provider = ref<Provider | "">("")
 const model = ref("")
-const talkativeness = ref([1]) // Slider expects array
+const talkativeness = ref([0.5]) // Slider expects array, 0-1 continuous
 const rawPrompt = ref("")
 const refinedPrompt = ref("")
 const showRefined = ref(false)
@@ -97,7 +97,7 @@ function resetForm() {
   avatarColor.value = AVATAR_COLORS[6]
   provider.value = ""
   model.value = ""
-  talkativeness.value = [1]
+  talkativeness.value = [0.5]
   rawPrompt.value = ""
   refinedPrompt.value = ""
   showRefined.value = false
@@ -122,6 +122,7 @@ async function handleRefine() {
       path: "api/refine",
       body: JSON.stringify({
         raw_prompt: rawPrompt.value,
+        name: name.value.trim(),
         provider: provider.value,
         api_key: apiKey,
       }),
@@ -247,7 +248,7 @@ async function handleSave() {
         <!-- Talkativeness slider -->
         <div class="space-y-3">
           <Label>Talkativeness</Label>
-          <Slider v-model="talkativeness" :min="0" :max="2" :step="1" />
+          <Slider v-model="talkativeness" :min="0" :max="1" :step="0.01" />
           <div class="flex justify-between text-xs text-muted-foreground px-0.5">
             <span v-for="level in TALKATIVENESS_LEVELS" :key="level.value">{{ level.label }}</span>
           </div>

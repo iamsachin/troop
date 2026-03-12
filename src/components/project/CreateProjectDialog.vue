@@ -39,7 +39,11 @@ async function handleCreate() {
   creating.value = true
   try {
     const project = await projectStore.create(projectName.value.trim())
-    await projectStore.switchTo(project.id)
+    try {
+      await projectStore.switchTo(project.id)
+    } catch (e) {
+      console.error("Failed to switch to new project:", e)
+    }
     emit("created", project)
     emit("update:open", false)
   } finally {

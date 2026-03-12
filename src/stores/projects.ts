@@ -29,8 +29,9 @@ export const useProjectStore = defineStore("projects", () => {
   /** Save the current project ID to app_state in backend. */
   async function saveCurrentProjectId(id: string) {
     await invoke<string>("proxy_request", {
-      path: "api/app-state/",
-      body: JSON.stringify({ key: "current_project_id", value: id }),
+      path: "api/app-state/current_project_id",
+      method: "PUT",
+      body: JSON.stringify({ value: id }),
     })
   }
 

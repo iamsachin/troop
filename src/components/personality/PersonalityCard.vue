@@ -30,6 +30,7 @@ const emit = defineEmits<{
         class="flex items-center gap-3 rounded-lg p-3 cursor-pointer transition-colors hover:bg-accent/50"
         :class="selected ? 'ring-2 ring-primary bg-accent/30' : ''"
         @click="emit('select')"
+        @dblclick="emit('edit')"
       >
         <AvatarCircle :name="personality.name" :color="personality.avatar_color" size="sm" />
         <div class="flex flex-col gap-0.5 min-w-0 flex-1">

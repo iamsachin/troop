@@ -10,6 +10,7 @@ router = APIRouter()
 
 class RefineRequest(BaseModel):
     raw_prompt: str
+    name: str = ""  # personality name for context
     provider: str  # "openai" or "anthropic"
     api_key: str  # passed from frontend (from keychain)
 
@@ -32,10 +33,14 @@ async def refine_prompt(req: RefineRequest):
     if not req.raw_prompt.strip():
         raise HTTPException(status_code=400, detail="raw_prompt must not be empty")
 
+    user_message = req.raw_prompt
+    if req.name:
+        user_message = f"Personality name: {req.name}\n\nRaw instructions:\n{req.raw_prompt}"
+
     if req.provider == "openai":
-        return await _refine_openai(req.raw_prompt, req.api_key)
+        return await _refine_openai(user_message, req.api_key)
     elif req.provider == "anthropic":
-        return await _refine_anthropic(req.raw_prompt, req.api_key)
+        return await _refine_anthropic(user_message, req.api_key)
     else:
         raise HTTPException(status_code=400, detail=f"Unknown provider: {req.provider}")
 

@@ -8,7 +8,7 @@ export interface Personality {
   system_prompt_refined: string | null
   provider: "openai" | "anthropic"
   model: string
-  talkativeness: number // 0=Quiet, 1=Balanced, 2=Chatty
+  talkativeness: number // 0.0=Quiet, 0.5=Balanced, 1.0=Chatty (continuous)
   created_at: string
   updated_at: string
 }
@@ -44,6 +44,6 @@ export const AVATAR_COLORS = [
 /** Talkativeness levels: 0=Quiet, 1=Balanced, 2=Chatty */
 export const TALKATIVENESS_LEVELS = [
   { value: 0, label: "Quiet" },
-  { value: 1, label: "Balanced" },
-  { value: 2, label: "Chatty" },
+  { value: 0.5, label: "Balanced" },
+  { value: 1, label: "Chatty" },
 ] as const

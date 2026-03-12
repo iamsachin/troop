@@ -56,7 +56,7 @@ async function handleDuplicate(personality: Personality) {
 }
 
 const emit = defineEmits<{
-  "open-modal": [personality: Personality | null]
+  "open-modal": [personality: Personality | null, fromProjectView: boolean]
   "delete-personality": [personality: Personality]
 }>()
 
@@ -95,7 +95,7 @@ watch(() => projectStore.currentProjectId, () => {
           Library
         </button>
       </div>
-      <Button variant="ghost" size="sm" class="h-7 px-2 text-xs" @click="emit('open-modal', null)">
+      <Button variant="ghost" size="sm" class="h-7 px-2 text-xs" @click="emit('open-modal', null, view === 'project')">
         <Icon icon="lucide:plus" class="mr-1 h-3.5 w-3.5" />
         New
       </Button>
@@ -119,7 +119,7 @@ watch(() => projectStore.currentProjectId, () => {
           </template>
           <template v-else>
             <p class="text-sm">No personalities yet</p>
-            <Button variant="outline" size="sm" @click="emit('open-modal', null)">
+            <Button variant="outline" size="sm" @click="emit('open-modal', null, false)">
               <Icon icon="lucide:plus" class="mr-1.5 h-3.5 w-3.5" />
               Create First Personality
             </Button>
@@ -133,7 +133,7 @@ watch(() => projectStore.currentProjectId, () => {
             :selected="personalityStore.selectedId === personality.id"
             :project-view="view === 'project'"
             @select="handleSelect(personality)"
-            @edit="emit('open-modal', personality)"
+            @edit="emit('open-modal', personality, false)"
             @delete="emit('delete-personality', personality)"
             @duplicate="handleDuplicate(personality)"
           />

@@ -15,35 +15,13 @@ import {
   >
     <!-- Personality column -->
     <ResizablePanel :default-size="30" :min-size="20" :max-size="50">
-      <ResizablePanelGroup
-        direction="vertical"
-        auto-save-id="troop-personality-split"
-        class="h-full"
-      >
-        <!-- Personality list slot -->
-        <ResizablePanel :default-size="60" :min-size="30">
-          <div class="flex h-full flex-col">
-            <slot name="personality-list">
-              <div class="flex h-full items-center justify-center text-sm text-muted-foreground">
-                Personality list
-              </div>
-            </slot>
+      <div class="flex h-full flex-col">
+        <slot name="personality-list">
+          <div class="flex h-full items-center justify-center text-sm text-muted-foreground">
+            Personality list
           </div>
-        </ResizablePanel>
-
-        <ResizableHandle />
-
-        <!-- Personality detail slot -->
-        <ResizablePanel :default-size="40" :min-size="20">
-          <div class="flex h-full flex-col">
-            <slot name="personality-detail">
-              <div class="flex h-full items-center justify-center text-sm text-muted-foreground">
-                Detail panel
-              </div>
-            </slot>
-          </div>
-        </ResizablePanel>
-      </ResizablePanelGroup>
+        </slot>
+      </div>
     </ResizablePanel>
 
     <ResizableHandle />
