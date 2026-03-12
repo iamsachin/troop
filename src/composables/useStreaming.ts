@@ -27,6 +27,14 @@ export function useStreaming() {
     // Create a new AbortController for each stream (supports concurrent streams)
     controller = new AbortController()
     isStreaming.value = true
+    let doneHandled = false
+
+    function handleDone() {
+      if (doneHandled) return
+      doneHandled = true
+      isStreaming.value = false
+      onDone()
+    }
 
     try {
       await fetchEventSource(STREAM_URL, {
@@ -38,8 +46,7 @@ export function useStreaming() {
 
         onmessage(event) {
           if (event.data === "[DONE]") {
-            isStreaming.value = false
-            onDone()
+            handleDone()
             return
           }
           try {
@@ -50,8 +57,7 @@ export function useStreaming() {
               message?: string
             }
             if (parsed.type === "done") {
-              isStreaming.value = false
-              onDone()
+              handleDone()
               return
             }
             if (parsed.type === "error") {
@@ -71,8 +77,7 @@ export function useStreaming() {
         },
 
         onclose() {
-          isStreaming.value = false
-          onDone()
+          handleDone()
         },
 
         onerror(err) {

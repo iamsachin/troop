@@ -33,11 +33,11 @@ class ProjectResponse(BaseModel):
 
 class AssignPersonalityRequest(BaseModel):
     personality_id: str
-    talkativeness_override: int | None = None
+    talkativeness_override: float | None = None
 
 
 class UpdateAssignmentRequest(BaseModel):
-    talkativeness_override: int | None = None
+    talkativeness_override: float | None = None
 
 
 class ProjectPersonalityResponse(BaseModel):
@@ -48,10 +48,10 @@ class ProjectPersonalityResponse(BaseModel):
     system_prompt_refined: str | None
     provider: str
     model: str
-    talkativeness: int
+    talkativeness: float
     created_at: str
     updated_at: str
-    talkativeness_override: int | None
+    talkativeness_override: float | None
     added_at: str
 
 
