@@ -16,12 +16,14 @@ import db.database as database_module
 database_module.DB_PATH = _test_db_path
 
 
+from db.migrations import init_db  # noqa: E402
 from main import app  # noqa: E402
 
 
 @pytest_asyncio.fixture
 async def client():
     """Async test client for the FastAPI app."""
+    await init_db()
     transport = ASGITransport(app=app)
     async with AsyncClient(transport=transport, base_url="http://test") as ac:
         yield ac

@@ -13,6 +13,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from api.health import router as health_router
 from api.ipc import router as ipc_router
 from api.keys import router as keys_router
+from api.personalities import router as personalities_router
 from db.migrations import init_db
 
 # Flag for graceful shutdown
@@ -44,6 +45,7 @@ app.add_middleware(
 app.include_router(health_router)
 app.include_router(keys_router, prefix="/api/keys")
 app.include_router(ipc_router, prefix="/api")
+app.include_router(personalities_router, prefix="/api/personalities")
 
 
 @app.post("/shutdown")

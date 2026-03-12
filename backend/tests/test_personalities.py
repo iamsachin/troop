@@ -7,7 +7,7 @@ import pytest
 async def test_create_personality(client):
     """POST /api/personalities creates a personality and returns 201."""
     resp = await client.post(
-        "/api/personalities",
+        "/api/personalities/",
         json={
             "name": "Helpful Coder",
             "provider": "openai",
@@ -32,7 +32,7 @@ async def test_create_personality(client):
 async def test_create_personality_all_fields(client):
     """POST /api/personalities with all fields set."""
     resp = await client.post(
-        "/api/personalities",
+        "/api/personalities/",
         json={
             "name": "Creative Writer",
             "avatar_color": "#ef4444",
@@ -58,14 +58,14 @@ async def test_list_personalities(client):
     """GET /api/personalities returns list ordered by created_at DESC."""
     # Create two personalities
     await client.post(
-        "/api/personalities",
+        "/api/personalities/",
         json={"name": "First", "provider": "openai", "model": "gpt-4o"},
     )
     await client.post(
-        "/api/personalities",
+        "/api/personalities/",
         json={"name": "Second", "provider": "openai", "model": "gpt-4o"},
     )
-    resp = await client.get("/api/personalities")
+    resp = await client.get("/api/personalities/")
     assert resp.status_code == 200
     data = resp.json()
     assert len(data) == 2
@@ -78,7 +78,7 @@ async def test_list_personalities(client):
 async def test_get_personality(client):
     """GET /api/personalities/{id} returns single personality."""
     create_resp = await client.post(
-        "/api/personalities",
+        "/api/personalities/",
         json={"name": "Test", "provider": "openai", "model": "gpt-4o"},
     )
     pid = create_resp.json()["id"]
@@ -98,7 +98,7 @@ async def test_get_personality_not_found(client):
 async def test_update_personality(client):
     """PUT /api/personalities/{id} updates fields."""
     create_resp = await client.post(
-        "/api/personalities",
+        "/api/personalities/",
         json={"name": "Original", "provider": "openai", "model": "gpt-4o"},
     )
     pid = create_resp.json()["id"]
@@ -128,7 +128,7 @@ async def test_update_personality_not_found(client):
 async def test_delete_personality(client):
     """DELETE /api/personalities/{id} removes personality."""
     create_resp = await client.post(
-        "/api/personalities",
+        "/api/personalities/",
         json={"name": "ToDelete", "provider": "openai", "model": "gpt-4o"},
     )
     pid = create_resp.json()["id"]
@@ -150,7 +150,7 @@ async def test_delete_personality_not_found(client):
 async def test_create_missing_name(client):
     """POST /api/personalities with missing name returns 422."""
     resp = await client.post(
-        "/api/personalities",
+        "/api/personalities/",
         json={"provider": "openai", "model": "gpt-4o"},
     )
     assert resp.status_code == 422
@@ -160,7 +160,7 @@ async def test_create_missing_name(client):
 async def test_create_invalid_provider(client):
     """POST /api/personalities with invalid provider returns 422."""
     resp = await client.post(
-        "/api/personalities",
+        "/api/personalities/",
         json={"name": "Test", "provider": "google", "model": "gemini"},
     )
     assert resp.status_code == 422
@@ -170,7 +170,7 @@ async def test_create_invalid_provider(client):
 async def test_create_invalid_talkativeness(client):
     """POST /api/personalities with invalid talkativeness returns 422."""
     resp = await client.post(
-        "/api/personalities",
+        "/api/personalities/",
         json={
             "name": "Test",
             "provider": "openai",
