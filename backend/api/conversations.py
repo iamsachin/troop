@@ -1,0 +1,178 @@
+"""Conversation and message CRUD endpoints."""
+
+import uuid
+from datetime import datetime, timezone
+
+from fastapi import APIRouter, HTTPException
+from pydantic import BaseModel
+
+from db.database import get_db
+
+router = APIRouter()
+
+
+# ---------------------------------------------------------------------------
+# Pydantic models
+# ---------------------------------------------------------------------------
+
+
+class ConversationCreate(BaseModel):
+    project_id: str
+
+
+class ConversationUpdate(BaseModel):
+    title: str
+
+
+class ConversationResponse(BaseModel):
+    id: str
+    project_id: str
+    title: str
+    created_at: str
+    updated_at: str
+
+
+class MessageCreate(BaseModel):
+    role: str
+    content: str
+    personality_id: str | None = None
+
+
+class MessageResponse(BaseModel):
+    id: str
+    conversation_id: str
+    role: str
+    personality_id: str | None
+    content: str
+    created_at: str
+
+
+# ---------------------------------------------------------------------------
+# Conversation endpoints
+# ---------------------------------------------------------------------------
+
+
+@router.get("/", response_model=list[ConversationResponse])
+async def list_conversations(project_id: str):
+    """Return conversations for a project, ordered by updated_at DESC."""
+    db = await get_db()
+    try:
+        cursor = await db.execute(
+            "SELECT * FROM conversations WHERE project_id = ? ORDER BY updated_at DESC",
+            (project_id,),
+        )
+        rows = await cursor.fetchall()
+        return [dict(row) for row in rows]
+    finally:
+        await db.close()
+
+
+@router.post("/", response_model=ConversationResponse, status_code=201)
+async def create_conversation(data: ConversationCreate):
+    """Create a new conversation."""
+    cid = uuid.uuid4().hex
+    now = datetime.now(timezone.utc).isoformat()
+    db = await get_db()
+    try:
+        await db.execute(
+            """INSERT INTO conversations (id, project_id, title, created_at, updated_at)
+               VALUES (?, ?, 'New Conversation', ?, ?)""",
+            (cid, data.project_id, now, now),
+        )
+        await db.commit()
+        cursor = await db.execute(
+            "SELECT * FROM conversations WHERE id = ?", (cid,)
+        )
+        row = await cursor.fetchone()
+        return dict(row)
+    finally:
+        await db.close()
+
+
+@router.patch("/{conversation_id}", response_model=ConversationResponse)
+async def rename_conversation(conversation_id: str, data: ConversationUpdate):
+    """Rename a conversation."""
+    db = await get_db()
+    try:
+        cursor = await db.execute(
+            "SELECT * FROM conversations WHERE id = ?", (conversation_id,)
+        )
+        existing = await cursor.fetchone()
+        if existing is None:
+            raise HTTPException(status_code=404, detail="Conversation not found")
+
+        now = datetime.now(timezone.utc).isoformat()
+        await db.execute(
+            "UPDATE conversations SET title = ?, updated_at = ? WHERE id = ?",
+            (data.title, now, conversation_id),
+        )
+        await db.commit()
+        cursor = await db.execute(
+            "SELECT * FROM conversations WHERE id = ?", (conversation_id,)
+        )
+        row = await cursor.fetchone()
+        return dict(row)
+    finally:
+        await db.close()
+
+
+@router.delete("/{conversation_id}")
+async def delete_conversation(conversation_id: str):
+    """Delete a conversation and its messages (cascade)."""
+    db = await get_db()
+    try:
+        cursor = await db.execute(
+            "SELECT id FROM conversations WHERE id = ?", (conversation_id,)
+        )
+        if await cursor.fetchone() is None:
+            raise HTTPException(status_code=404, detail="Conversation not found")
+
+        await db.execute(
+            "DELETE FROM conversations WHERE id = ?", (conversation_id,)
+        )
+        await db.commit()
+        return {"status": "deleted"}
+    finally:
+        await db.close()
+
+
+# ---------------------------------------------------------------------------
+# Message endpoints
+# ---------------------------------------------------------------------------
+
+
+@router.get("/{conversation_id}/messages", response_model=list[MessageResponse])
+async def list_messages(conversation_id: str):
+    """Return all messages for a conversation, ordered by created_at ASC."""
+    db = await get_db()
+    try:
+        cursor = await db.execute(
+            "SELECT * FROM messages WHERE conversation_id = ? ORDER BY created_at ASC",
+            (conversation_id,),
+        )
+        rows = await cursor.fetchall()
+        return [dict(row) for row in rows]
+    finally:
+        await db.close()
+
+
+@router.post(
+    "/{conversation_id}/messages", response_model=MessageResponse, status_code=201
+)
+async def create_message(conversation_id: str, data: MessageCreate):
+    """Create a new message in a conversation."""
+    mid = uuid.uuid4().hex
+    now = datetime.now(timezone.utc).isoformat()
+    db = await get_db()
+    try:
+        await db.execute(
+            """INSERT INTO messages (id, conversation_id, role, personality_id, content, created_at)
+               VALUES (?, ?, ?, ?, ?, ?)""",
+            (mid, conversation_id, data.role, data.personality_id, data.content, now),
+        )
+        await db.commit()
+        cursor = await db.execute("SELECT * FROM messages WHERE id = ?", (mid,))
+        row = await cursor.fetchone()
+        return dict(row)
+    finally:
+        await db.close()

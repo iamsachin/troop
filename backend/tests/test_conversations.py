@@ -8,12 +8,12 @@ async def test_create_conversation(client):
     """POST /api/conversations creates a conversation."""
     # First create a project to reference
     proj = await client.post(
-        "/api/projects", json={"name": "Test Project"}
+        "/api/projects/", json={"name": "Test Project"}
     )
     project_id = proj.json()["id"]
 
     resp = await client.post(
-        "/api/conversations", json={"project_id": project_id}
+        "/api/conversations/", json={"project_id": project_id}
     )
     assert resp.status_code == 201
     data = resp.json()
@@ -28,15 +28,15 @@ async def test_create_conversation(client):
 async def test_list_conversations(client):
     """GET /api/conversations?project_id=X returns conversations ordered by updated_at desc."""
     proj = await client.post(
-        "/api/projects", json={"name": "Test Project"}
+        "/api/projects/", json={"name": "Test Project"}
     )
     project_id = proj.json()["id"]
 
     # Create two conversations
-    await client.post("/api/conversations", json={"project_id": project_id})
-    await client.post("/api/conversations", json={"project_id": project_id})
+    await client.post("/api/conversations/", json={"project_id": project_id})
+    await client.post("/api/conversations/", json={"project_id": project_id})
 
-    resp = await client.get(f"/api/conversations?project_id={project_id}")
+    resp = await client.get(f"/api/conversations/?project_id={project_id}")
     assert resp.status_code == 200
     data = resp.json()
     assert len(data) == 2
@@ -48,12 +48,12 @@ async def test_list_conversations(client):
 async def test_rename_conversation(client):
     """PATCH /api/conversations/{id} renames conversation."""
     proj = await client.post(
-        "/api/projects", json={"name": "Test Project"}
+        "/api/projects/", json={"name": "Test Project"}
     )
     project_id = proj.json()["id"]
 
     created = await client.post(
-        "/api/conversations", json={"project_id": project_id}
+        "/api/conversations/", json={"project_id": project_id}
     )
     conv_id = created.json()["id"]
 
@@ -68,12 +68,12 @@ async def test_rename_conversation(client):
 async def test_delete_conversation(client):
     """DELETE /api/conversations/{id} deletes conversation."""
     proj = await client.post(
-        "/api/projects", json={"name": "Test Project"}
+        "/api/projects/", json={"name": "Test Project"}
     )
     project_id = proj.json()["id"]
 
     created = await client.post(
-        "/api/conversations", json={"project_id": project_id}
+        "/api/conversations/", json={"project_id": project_id}
     )
     conv_id = created.json()["id"]
 
@@ -81,7 +81,7 @@ async def test_delete_conversation(client):
     assert resp.status_code == 200
 
     # Verify it's gone
-    list_resp = await client.get(f"/api/conversations?project_id={project_id}")
+    list_resp = await client.get(f"/api/conversations/?project_id={project_id}")
     assert len(list_resp.json()) == 0
 
 
@@ -89,12 +89,12 @@ async def test_delete_conversation(client):
 async def test_create_message(client):
     """POST /api/conversations/{id}/messages creates a message."""
     proj = await client.post(
-        "/api/projects", json={"name": "Test Project"}
+        "/api/projects/", json={"name": "Test Project"}
     )
     project_id = proj.json()["id"]
 
     conv = await client.post(
-        "/api/conversations", json={"project_id": project_id}
+        "/api/conversations/", json={"project_id": project_id}
     )
     conv_id = conv.json()["id"]
 
@@ -116,12 +116,23 @@ async def test_create_message(client):
 async def test_create_message_with_personality(client):
     """Messages can have personality_id (for assistant messages)."""
     proj = await client.post(
-        "/api/projects", json={"name": "Test Project"}
+        "/api/projects/", json={"name": "Test Project"}
     )
     project_id = proj.json()["id"]
 
+    # Create a real personality to reference
+    pers = await client.post(
+        "/api/personalities/",
+        json={
+            "name": "Test Bot",
+            "provider": "openai",
+            "model": "gpt-4o-mini",
+        },
+    )
+    personality_id = pers.json()["id"]
+
     conv = await client.post(
-        "/api/conversations", json={"project_id": project_id}
+        "/api/conversations/", json={"project_id": project_id}
     )
     conv_id = conv.json()["id"]
 
@@ -130,23 +141,23 @@ async def test_create_message_with_personality(client):
         json={
             "role": "assistant",
             "content": "Hi there!",
-            "personality_id": "some-personality-id",
+            "personality_id": personality_id,
         },
     )
     assert resp.status_code == 201
-    assert resp.json()["personality_id"] == "some-personality-id"
+    assert resp.json()["personality_id"] == personality_id
 
 
 @pytest.mark.asyncio
 async def test_list_messages(client):
     """GET /api/conversations/{id}/messages returns messages ordered by created_at asc."""
     proj = await client.post(
-        "/api/projects", json={"name": "Test Project"}
+        "/api/projects/", json={"name": "Test Project"}
     )
     project_id = proj.json()["id"]
 
     conv = await client.post(
-        "/api/conversations", json={"project_id": project_id}
+        "/api/conversations/", json={"project_id": project_id}
     )
     conv_id = conv.json()["id"]
 
@@ -174,12 +185,12 @@ async def test_list_messages(client):
 async def test_cascade_delete_messages(client):
     """After DELETE conversation, messages are also deleted."""
     proj = await client.post(
-        "/api/projects", json={"name": "Test Project"}
+        "/api/projects/", json={"name": "Test Project"}
     )
     project_id = proj.json()["id"]
 
     conv = await client.post(
-        "/api/conversations", json={"project_id": project_id}
+        "/api/conversations/", json={"project_id": project_id}
     )
     conv_id = conv.json()["id"]
 

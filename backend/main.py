@@ -16,6 +16,7 @@ from api.keys import router as keys_router
 from api.app_state import router as app_state_router
 from api.personalities import router as personalities_router
 from api.projects import router as projects_router
+from api.conversations import router as conversations_router
 from api.refine import router as refine_router
 from db.migrations import init_db
 
@@ -51,6 +52,7 @@ app.include_router(ipc_router, prefix="/api")
 app.include_router(personalities_router, prefix="/api/personalities")
 app.include_router(projects_router, prefix="/api/projects")
 app.include_router(refine_router, prefix="/api/refine")
+app.include_router(conversations_router, prefix="/api/conversations")
 app.include_router(app_state_router, prefix="/api/app-state")
 
 
