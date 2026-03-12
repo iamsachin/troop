@@ -9,6 +9,9 @@ export interface Personality {
   provider: "openai" | "anthropic"
   model: string
   talkativeness: number // 0.0=Quiet, 0.5=Balanced, 1.0=Chatty (continuous)
+  sensitivity: number // 0.0-1.0, controls relevance threshold for multi-agent orchestration
+  token_limit: number | null // max tokens per conversation (null = unlimited)
+  message_limit: number | null // max messages per conversation (null = unlimited)
   created_at: string
   updated_at: string
 }
@@ -41,7 +44,36 @@ export interface ProjectPersonality {
   project_id: string
   personality_id: string
   talkativeness_override: number | null
+  enabled: boolean
   added_at: string
+}
+
+// --- Multi-agent orchestration types ---
+
+export type PersonalityStatus = "idle" | "evaluating" | "streaming" | "done" | "error" | "limit_reached"
+
+export interface PersonalityUsage {
+  tokens_used: number
+  messages_sent: number
+  token_limit: number | null
+  message_limit: number | null
+}
+
+export interface ActivityLogEntry {
+  id: string
+  event_type: string // "relevance_check" | "stream_start" | "stream_done" | "error" | "limit_reached"
+  detail: string // JSON string
+  created_at: string
+}
+
+/** SSE event from /api/chat/orchestrate */
+export interface OrchestrateEvent {
+  type: "relevance_result" | "stream_start" | "delta" | "done" | "error" | "limit_reached" | "all_done"
+  personality_id?: string
+  relevant?: boolean
+  text?: string
+  message?: string
+  usage?: { prompt_tokens?: number; completion_tokens?: number; total_tokens?: number }
 }
 
 /** 10-color palette for personality avatars -- good contrast with white text. */

@@ -7,13 +7,25 @@ import type { Message } from "@/types/models"
 export const useMessageStore = defineStore("messages", () => {
   const messages = ref<Message[]>([])
   const loading = ref(false)
-  const streamingMessageId = ref<string | null>(null)
 
-  /** The personality ID currently streaming a response (null if idle). */
+  /** Multi-stream: maps personalityId -> placeholderId for concurrent streams. */
+  const streamingMessageIds = ref<Map<string, string>>(new Map())
+
+  /** Backward-compatible: returns the first streaming placeholder ID (or null). */
+  const streamingMessageId = computed<string | null>(() => {
+    const iter = streamingMessageIds.value.values().next()
+    return iter.done ? null : iter.value
+  })
+
+  /** All personality IDs that are currently streaming. */
+  const streamingPersonalityIds = computed<Set<string>>(() => {
+    return new Set(streamingMessageIds.value.keys())
+  })
+
+  /** Backward-compatible: returns first streaming personality ID (or null). */
   const streamingPersonalityId = computed(() => {
-    if (!streamingMessageId.value) return null
-    const msg = messages.value.find(m => m.id === streamingMessageId.value)
-    return msg?.personality_id ?? null
+    const iter = streamingMessageIds.value.keys().next()
+    return iter.done ? null : iter.value
   })
 
   // --- Actions ---
@@ -60,7 +72,7 @@ export const useMessageStore = defineStore("messages", () => {
         body: JSON.stringify({ role: "assistant", personality_id: personalityId, content }),
       })
       const created = JSON.parse(response) as Message
-      // Don't push to local array — caller uses finalizeMessage to replace the streaming placeholder
+      // Don't push to local array -- caller uses finalizeMessage to replace the streaming placeholder
       return created
     } catch (err) {
       toast.error("Failed to save assistant message")
@@ -71,7 +83,7 @@ export const useMessageStore = defineStore("messages", () => {
 
   /** Create a local placeholder message for streaming (not saved to backend yet). */
   function createStreamingPlaceholder(conversationId: string, personalityId: string): string {
-    const placeholderId = `streaming-${Date.now()}`
+    const placeholderId = `streaming-${personalityId}-${Date.now()}`
     const placeholder: Message = {
       id: placeholderId,
       conversation_id: conversationId,
@@ -81,7 +93,10 @@ export const useMessageStore = defineStore("messages", () => {
       created_at: new Date().toISOString(),
     }
     messages.value.push(placeholder)
-    streamingMessageId.value = placeholderId
+    // Register in multi-stream map
+    const newMap = new Map(streamingMessageIds.value)
+    newMap.set(personalityId, placeholderId)
+    streamingMessageIds.value = newMap
     return placeholderId
   }
 
@@ -99,26 +114,56 @@ export const useMessageStore = defineStore("messages", () => {
     if (idx !== -1) {
       messages.value[idx] = savedMessage
     }
-    if (streamingMessageId.value === messageId) {
-      streamingMessageId.value = null
+    // Remove from multi-stream map
+    const newMap = new Map(streamingMessageIds.value)
+    for (const [pid, mid] of newMap) {
+      if (mid === messageId) {
+        newMap.delete(pid)
+      }
+    }
+    streamingMessageIds.value = newMap
+  }
+
+  /** Get the streaming placeholder ID for a specific personality. */
+  function getStreamingPlaceholderId(personalityId: string): string | null {
+    return streamingMessageIds.value.get(personalityId) ?? null
+  }
+
+  /** Remove a message by ID (e.g., error placeholders). */
+  function removeMessage(messageId: string) {
+    const idx = messages.value.findIndex(m => m.id === messageId)
+    if (idx !== -1) {
+      messages.value.splice(idx, 1)
+    }
+    // Also clean from streaming map if present
+    const newMap = new Map(streamingMessageIds.value)
+    for (const [pid, mid] of newMap) {
+      if (mid === messageId) {
+        newMap.delete(pid)
+      }
+    }
+    if (newMap.size !== streamingMessageIds.value.size) {
+      streamingMessageIds.value = newMap
     }
   }
 
   /** Clear streaming state without finalizing (e.g., on error or abort). */
   function clearStreaming() {
-    streamingMessageId.value = null
+    streamingMessageIds.value = new Map()
   }
 
   /** Clear all messages (e.g., when switching conversations). */
   function clear() {
     messages.value = []
-    streamingMessageId.value = null
+    streamingMessageIds.value = new Map()
   }
 
   return {
     messages,
     loading,
+    streamingMessageIds,
     streamingMessageId,
+    streamingPersonalityIds,
     streamingPersonalityId,
     fetchForConversation,
     addUserMessage,
@@ -126,6 +171,8 @@ export const useMessageStore = defineStore("messages", () => {
     createStreamingPlaceholder,
     appendStreamingToken,
     finalizeMessage,
+    getStreamingPlaceholderId,
+    removeMessage,
     clearStreaming,
     clear,
   }
