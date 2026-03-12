@@ -64,11 +64,12 @@ Plans:
   2. Each personality response appears as a distinct message with the personality's avatar and name
   3. Conversation history persists in SQLite and reloads when the app restarts
   4. Messages render markdown with syntax-highlighted code blocks and a copy button
-**Plans**: TBD
+**Plans**: 3 plans
 
 Plans:
-- [ ] 03-01: TBD
-- [ ] 03-02: TBD
+- [ ] 03-01-PLAN.md -- Backend: conversation/message CRUD + SSE streaming endpoint for OpenAI/Anthropic
+- [ ] 03-02-PLAN.md -- Frontend foundation: types, stores, composables (streaming, auto-scroll, markdown renderer)
+- [ ] 03-03-PLAN.md -- Chat UI components wired into SplitLayout with full streaming orchestration
 
 ### Phase 4: Multi-Agent Orchestration
 **Goal**: Users can converse with multiple personalities simultaneously, each responding based on relevance to the message
@@ -125,7 +126,7 @@ Phases execute in numeric order: 1 -> 2 -> 3 -> 4 -> 5 -> 6
 |-------|----------------|--------|-----------|
 | 1. Foundation and Infrastructure | 3/3 | Complete   | 2026-03-12 |
 | 2. Personality and Project Management | 4/4 | Complete   | 2026-03-12 |
-| 3. Single-Agent Streaming Chat | 0/2 | Not started | - |
+| 3. Single-Agent Streaming Chat | 0/3 | Not started | - |
 | 4. Multi-Agent Orchestration | 0/3 | Not started | - |
 | 5. Knowledge and MCP Integration | 0/2 | Not started | - |
 | 6. Polish and Distribution | 0/2 | Not started | - |
