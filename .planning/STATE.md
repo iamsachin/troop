@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: in-progress
-stopped_at: Completed 04-02-PLAN.md
-last_updated: "2026-03-12T17:19:04Z"
-last_activity: 2026-03-12 -- Completed Plan 04-02 (Frontend orchestration state and composables)
+stopped_at: Completed 04-01-PLAN.md
+last_updated: "2026-03-12T17:27:00Z"
+last_activity: 2026-03-12 -- Completed Plan 04-01 (Backend orchestration endpoint and relevance service)
 progress:
   total_phases: 6
   completed_phases: 3
   total_plans: 14
-  completed_plans: 12
+  completed_plans: 11
   percent: 79
 ---
 
@@ -26,9 +26,9 @@ See: .planning/PROJECT.md (updated 2026-03-11)
 ## Current Position
 
 Phase: 4 of 6 (Multi-Agent Orchestration)
-Plan: 2 of 4 in current phase
+Plan: 1 of 4 in current phase
 Status: In Progress
-Last activity: 2026-03-12 -- Completed Plan 04-02 (Frontend orchestration state and composables)
+Last activity: 2026-03-12 -- Completed Plan 04-01 (Backend orchestration endpoint and relevance service)
 
 Progress: [████████░░] 79%
 
@@ -101,6 +101,11 @@ Recent decisions affecting current work:
 - 03-03: Talkativeness-aware prompts: system prompt includes response length guidance based on personality talkativeness value
 - 03-03: Streaming indicator on personality card: sidebar shows visual feedback when personality is actively responding
 - 03-03: Empty streaming placeholder hidden until first token arrives to avoid flash of empty message
+- 04-01: Sensitivity maps to threshold as (1.0 - sensitivity): higher sensitivity = lower threshold = responds more often
+- 04-01: Fail-open on relevance check errors: personality defaults to relevant on any exception
+- 04-01: asyncio.Queue pattern for multiplexed SSE streaming: each personality pushes events to shared queue
+- 04-01: Usage counters use UPSERT (INSERT ON CONFLICT DO UPDATE) for atomic increments
+- 04-01: @all in mentioned_ids treated as special token bypassing relevance for all personalities
 - 04-02: Multi-stream uses Map reactivity via full-map replacement (new Map()) for Vue change detection
 - 04-02: Backward-compatible streamingMessageId/streamingPersonalityId computed from Map for existing components
 - 04-02: Accumulated content tracked per-personality in composable for save-on-finalize
@@ -119,6 +124,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-03-12T17:19:04Z
-Stopped at: Completed 04-02-PLAN.md
-Resume file: .planning/phases/04-multi-agent-orchestration/04-02-SUMMARY.md
+Last session: 2026-03-12T17:27:00Z
+Stopped at: Completed 04-01-PLAN.md
+Resume file: .planning/phases/04-multi-agent-orchestration/04-01-SUMMARY.md

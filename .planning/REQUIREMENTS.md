@@ -23,8 +23,8 @@ Requirements for initial release. Each maps to roadmap phases.
 - [x] **PERS-04**: User can delete a personality from the library
 - [ ] **PERS-05**: User can attach files and links to a personality for context injection
 - [ ] **PERS-06**: User can configure MCP servers per personality for tool access and context
-- [ ] **PERS-07**: User can set token/message limits per personality
-- [ ] **PERS-08**: Personality goes silent when limit is hit until manually re-enabled or next conversation
+- [x] **PERS-07**: User can set token/message limits per personality
+- [x] **PERS-08**: Personality goes silent when limit is hit until manually re-enabled or next conversation
 - [x] **PERS-09**: User can view personality activity panel showing logs, token usage, model info, and current status
 
 ### Projects
@@ -130,8 +130,8 @@ Which phases cover which requirements. Updated during roadmap creation.
 | CHAT-05 | Phase 4 | Pending |
 | CHAT-06 | Phase 4 | Complete |
 | CHAT-09 | Phase 4 | Complete |
-| PERS-07 | Phase 4 | Pending |
-| PERS-08 | Phase 4 | Pending |
+| PERS-07 | Phase 4 | Complete |
+| PERS-08 | Phase 4 | Complete |
 | PERS-09 | Phase 4 | Complete |
 | PERS-05 | Phase 5 | Pending |
 | PERS-06 | Phase 5 | Pending |
