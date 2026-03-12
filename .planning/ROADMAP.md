@@ -15,7 +15,7 @@ Decimal phases appear between their surrounding integers in numeric order.
 - [x] **Phase 1: Foundation and Infrastructure** - Three-tier app skeleton with IPC, SQLite, API key management, and dark mode (completed 2026-03-12)
 - [x] **Phase 2: Personality and Project Management** - Full personality CRUD, project management, and split-panel UI layout (completed 2026-03-12)
 - [x] **Phase 3: Single-Agent Streaming Chat** - Working chat with one personality streaming responses in real-time (completed 2026-03-12)
-- [x] **Phase 4: Multi-Agent Orchestration** - Group chat with relevance-based routing, mentions, toggles, and per-personality monitoring (completed 2026-03-12)
+- [ ] **Phase 4: Multi-Agent Orchestration** - Group chat with relevance-based routing, mentions, toggles, and per-personality monitoring (gap closure in progress)
 - [ ] **Phase 5: Knowledge and MCP Integration** - File/link knowledge attachment and MCP tool configuration per personality
 - [ ] **Phase 6: Polish and Distribution** - Message editing, conversation export/search, keyboard shortcuts, and production packaging
 
@@ -81,13 +81,14 @@ Plans:
   3. User can toggle personalities on/off mid-conversation and set token/message limits that silence a personality when hit
   4. One personality's API failure does not prevent other personalities from responding
   5. User can view a personality detail panel showing logs, token usage, model info, and current activity status
-**Plans**: 4 plans
+**Plans**: 5 plans
 
 Plans:
 - [x] 04-01-PLAN.md -- Backend: schema migrations, relevance service, multiplexed SSE orchestration endpoint, tests
 - [x] 04-02-PLAN.md -- Frontend: types, orchestration store, multi-stream message store, orchestration composable
 - [x] 04-03-PLAN.md -- UI: PersonalityCard toggle/activity/limits, ChatPanel multi-agent rewrite, verification
 - [x] 04-04-PLAN.md -- @mention system: detection, autocomplete popup, chip rendering in messages
+- [ ] 04-05-PLAN.md -- Gap closure: backend usage-load and usage-reset endpoints for ActivityPanel persistence
 
 ### Phase 5: Knowledge and MCP Integration
 **Goal**: Users can enhance personalities with attached knowledge files and MCP tool access for deeper specialization
@@ -128,6 +129,6 @@ Phases execute in numeric order: 1 -> 2 -> 3 -> 4 -> 5 -> 6
 | 1. Foundation and Infrastructure | 3/3 | Complete   | 2026-03-12 |
 | 2. Personality and Project Management | 4/4 | Complete   | 2026-03-12 |
 | 3. Single-Agent Streaming Chat | 3/3 | Complete   | 2026-03-12 |
-| 4. Multi-Agent Orchestration | 4/4 | Complete | 2026-03-12 |
+| 4. Multi-Agent Orchestration | 4/5 | Gap closure | - |
 | 5. Knowledge and MCP Integration | 0/2 | Not started | - |
 | 6. Polish and Distribution | 0/2 | Not started | - |
