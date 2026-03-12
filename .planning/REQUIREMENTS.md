@@ -17,10 +17,10 @@ Requirements for initial release. Each maps to roadmap phases.
 
 ### Personality Management
 
-- [ ] **PERS-01**: User can create a personality with name, avatar, and system prompt
-- [ ] **PERS-02**: User can select AI model (OpenAI/Anthropic) per personality
-- [ ] **PERS-03**: User can edit an existing personality's configuration
-- [ ] **PERS-04**: User can delete a personality from the library
+- [x] **PERS-01**: User can create a personality with name, avatar, and system prompt
+- [x] **PERS-02**: User can select AI model (OpenAI/Anthropic) per personality
+- [x] **PERS-03**: User can edit an existing personality's configuration
+- [x] **PERS-04**: User can delete a personality from the library
 - [ ] **PERS-05**: User can attach files and links to a personality for context injection
 - [ ] **PERS-06**: User can configure MCP servers per personality for tool access and context
 - [ ] **PERS-07**: User can set token/message limits per personality
@@ -29,9 +29,9 @@ Requirements for initial release. Each maps to roadmap phases.
 
 ### Projects
 
-- [ ] **PROJ-01**: User can create and switch between multiple projects
-- [ ] **PROJ-02**: User can assign personalities from shared library to a project
-- [ ] **PROJ-03**: User can remove personalities from a project
+- [x] **PROJ-01**: User can create and switch between multiple projects
+- [x] **PROJ-02**: User can assign personalities from shared library to a project
+- [x] **PROJ-03**: User can remove personalities from a project
 
 ### Group Chat
 
@@ -112,13 +112,13 @@ Which phases cover which requirements. Updated during roadmap creation.
 | SETT-02 | Phase 1 | Complete |
 | SETT-03 | Phase 1 | Complete |
 | UIUX-03 | Phase 1 | Complete |
-| PERS-01 | Phase 2 | Pending |
-| PERS-02 | Phase 2 | Pending |
-| PERS-03 | Phase 2 | Pending |
-| PERS-04 | Phase 2 | Pending |
-| PROJ-01 | Phase 2 | Pending |
-| PROJ-02 | Phase 2 | Pending |
-| PROJ-03 | Phase 2 | Pending |
+| PERS-01 | Phase 2 | Complete |
+| PERS-02 | Phase 2 | Complete |
+| PERS-03 | Phase 2 | Complete |
+| PERS-04 | Phase 2 | Complete |
+| PROJ-01 | Phase 2 | Complete |
+| PROJ-02 | Phase 2 | Complete |
+| PROJ-03 | Phase 2 | Complete |
 | UIUX-01 | Phase 2 | Pending |
 | UIUX-02 | Phase 2 | Pending |
 | CHAT-01 | Phase 3 | Pending |

@@ -2,16 +2,16 @@
 gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
-status: phase_complete
-stopped_at: Completed 01-03-PLAN.md
-last_updated: "2026-03-12T04:25:00Z"
-last_activity: 2026-03-12 -- Completed Plan 01-03 (Settings + API key management)
+status: in_progress
+stopped_at: Completed 02-01-PLAN.md
+last_updated: "2026-03-12T12:38:00Z"
+last_activity: 2026-03-12 -- Completed Plan 02-01 (Backend data layer and API)
 progress:
   total_phases: 6
   completed_phases: 1
-  total_plans: 3
-  completed_plans: 3
-  percent: 17
+  total_plans: 4
+  completed_plans: 1
+  percent: 25
 ---
 
 # Project State
@@ -21,32 +21,33 @@ progress:
 See: .planning/PROJECT.md (updated 2026-03-11)
 
 **Core value:** Users can create specialized AI personalities and have them collaboratively answer questions in a group conversation, each contributing based on their expertise and relevance.
-**Current focus:** Phase 1: Foundation and Infrastructure
+**Current focus:** Phase 2: Personality and Project Management
 
 ## Current Position
 
-Phase: 1 of 6 (Foundation and Infrastructure) -- COMPLETE
-Plan: 3 of 3 in current phase
-Status: Phase Complete
-Last activity: 2026-03-12 -- Completed Plan 01-03 (Settings + API key management)
+Phase: 2 of 6 (Personality and Project Management)
+Plan: 1 of 4 in current phase
+Status: In Progress
+Last activity: 2026-03-12 -- Completed Plan 02-01 (Backend data layer and API)
 
-Progress: [██████████] 100%
+Progress: [███-------] 25%
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 3
-- Average duration: 14min
-- Total execution time: 0.72 hours
+- Total plans completed: 4
+- Average duration: 12min
+- Total execution time: 0.82 hours
 
 **By Phase:**
 
 | Phase | Plans | Total | Avg/Plan |
 |-------|-------|-------|----------|
 | 1 - Foundation | 3 | 43min | 14min |
+| 2 - Personality | 1 | 6min | 6min |
 
 **Recent Trend:**
-- Last 5 plans: 10min, 8min, 25min
+- Last 5 plans: 10min, 8min, 25min, 6min
 - Trend: stable
 
 *Updated after each plan completion*
@@ -70,6 +71,11 @@ Recent decisions affecting current work:
 - 01-03: Key validation routed through Python backend to avoid CORS
 - 01-03: Dark theme uses neutral grays (user preference during verification)
 - 01-03: Vite port 1420 pinned to match Tauri devUrl
+- 02-01: UUID hex IDs generated in Python (uuid4().hex) not SQLite randomblob
+- 02-01: ISO timestamps for sub-second ordering precision
+- 02-01: App state in separate table from settings for UI state vs config separation
+- 02-01: Refine endpoint receives API key per-request (keychain-only storage model)
+- 02-01: conftest.py calls init_db() explicitly (ASGI transport skips lifespan)
 
 ### Pending Todos
 
@@ -84,6 +90,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-03-12T04:25:00Z
-Stopped at: Completed 01-03-PLAN.md (Phase 1 complete)
-Resume file: .planning/phases/02-personality-management/ (next phase)
+Last session: 2026-03-12T12:38:00Z
+Stopped at: Completed 02-01-PLAN.md
+Resume file: .planning/phases/02-personality-and-project-management/02-01-SUMMARY.md
