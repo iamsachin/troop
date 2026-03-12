@@ -7,7 +7,8 @@ import { useConversationStore } from "@/stores/conversations"
 import { useMessageStore } from "@/stores/messages"
 import { usePersonalityStore } from "@/stores/personalities"
 import { useProjectStore } from "@/stores/projects"
-import { useStreaming, type StreamPayload } from "@/composables/useStreaming"
+import { useOrchestrationStore } from "@/stores/orchestration"
+import { useOrchestration } from "@/composables/useOrchestration"
 import { useAutoScroll } from "@/composables/useAutoScroll"
 import { getKey } from "@/composables/useApiKeys"
 import ChatHeader from "@/components/chat/ChatHeader.vue"
@@ -21,20 +22,29 @@ const conversationStore = useConversationStore()
 const messageStore = useMessageStore()
 const personalityStore = usePersonalityStore()
 const projectStore = useProjectStore()
-const { isStreaming, streamChat, stopStreaming } = useStreaming()
+const orchestrationStore = useOrchestrationStore()
 
 const scrollContainerRef = ref<HTMLElement | null>(null)
 const { showJumpButton, scrollToBottom, autoScroll, onScroll } = useAutoScroll(scrollContainerRef)
+const { orchestrate, stopAll, isOrchestrating } = useOrchestration(scrollContainerRef)
 
-// Track whether we're waiting for the first token (show typing indicator)
-const waitingForFirstToken = ref(false)
+// Enabled project personalities (fetched with enabled flag)
+const projectPersonalities = ref<Personality[]>([])
+const enabledMap = ref<Map<string, boolean>>(new Map())
 
-// The personality for the current conversation (or selected personality for new)
-const activePersonality = computed<Personality | null>(() => {
-  return personalityStore.selected
+const enabledPersonalities = computed(() =>
+  projectPersonalities.value.filter(p => enabledMap.value.get(p.id) !== false)
+)
+
+const inputDisabled = computed(() => enabledPersonalities.value.length === 0)
+
+// Personalities that are currently evaluating (for typing indicators)
+const evaluatingPersonalities = computed(() => {
+  return enabledPersonalities.value.filter(p => {
+    const status = orchestrationStore.getStatus(p.id)
+    return status === "evaluating"
+  })
 })
-
-const inputDisabled = computed(() => !activePersonality.value)
 
 // Group messages by date for DateSeparator insertion
 interface MessageGroup {
@@ -62,18 +72,34 @@ const messageGroups = computed<MessageGroup[]>(() => {
 // Get personality for a message
 function getPersonalityForMessage(personalityId: string | null): Personality | null {
   if (!personalityId) return null
-  return personalityStore.personalities.find(p => p.id === personalityId) ?? null
+  return personalityStore.personalities.find(p => p.id === personalityId)
+    ?? projectPersonalities.value.find(p => p.id === personalityId)
+    ?? null
+}
+
+// Check if a message is currently streaming
+function isMessageStreaming(msg: { id: string; personality_id: string | null }): boolean {
+  if (!msg.personality_id) return false
+  const placeholderId = messageStore.getStreamingPlaceholderId(msg.personality_id)
+  return placeholderId === msg.id
+}
+
+// Check if a message is an error message
+function isErrorMessage(msg: { content: string; id: string }): boolean {
+  return msg.content.startsWith("[Error:") && msg.id.startsWith("streaming-")
 }
 
 // --- Send flow ---
 
 async function handleSend(content: string) {
-  const personality = activePersonality.value
-  if (!personality) return
-
   const projectId = projectStore.currentProjectId
   if (!projectId) {
     toast.error("No project selected")
+    return
+  }
+
+  if (enabledPersonalities.value.length === 0) {
+    toast.error("No enabled personalities in this project")
     return
   }
 
@@ -97,92 +123,23 @@ async function handleSend(content: string) {
   await nextTick()
   autoScroll()
 
-  // 3. Get API key
-  const apiKey = await getKey(personality.provider)
-  if (!apiKey) {
-    toast.error(`No ${personality.provider} API key configured. Add one in Settings.`)
-    return
+  // 3. Parse @mentions from message content: extract @[Name](id) patterns
+  const mentionedIds: string[] = []
+  const mentionRegex = /@\[([^\]]+)\]\(([^)]+)\)/g
+  let match
+  while ((match = mentionRegex.exec(content)) !== null) {
+    mentionedIds.push(match[2])
   }
 
-  // 4. Create streaming placeholder
-  const placeholderId = messageStore.createStreamingPlaceholder(conversationId, personality.id)
-  waitingForFirstToken.value = true
+  // 4. Orchestrate all enabled personalities
+  await orchestrate(conversationId, content, enabledPersonalities.value, mentionedIds)
 
-  await nextTick()
-  autoScroll()
-
-  // 5. Build history (last 50 messages, excluding the placeholder)
-  const history = messageStore.messages
-    .filter(m => m.id !== placeholderId)
-    .slice(-50)
-    .map(m => ({ role: m.role, content: m.content }))
-
-  // 6. Build payload with talkativeness-aware system prompt
-  const basePrompt = personality.system_prompt_refined ?? personality.system_prompt_raw
-  const talkativeness = personality.talkativeness ?? 0.5
-  let toneGuide = ""
-  if (talkativeness <= 0.3) {
-    toneGuide = "\n\nKeep responses very brief — 1-2 sentences max. Be direct and concise."
-  } else if (talkativeness <= 0.6) {
-    toneGuide = "\n\nRespond conversationally, like a colleague in a discussion. Keep answers focused — a short paragraph at most. Avoid long lists or exhaustive explanations. Ask follow-up questions to keep the conversation flowing naturally."
-  } else {
-    toneGuide = "\n\nRespond naturally and conversationally, like a knowledgeable colleague. Give thorough but readable answers — use short paragraphs, not giant walls of text. Break up ideas and engage with follow-up thoughts rather than dumping everything at once."
-  }
-  const systemPrompt = basePrompt + toneGuide
-  const payload: StreamPayload = {
-    conversation_id: conversationId,
-    message_content: content,
-    personality_id: personality.id,
-    provider: personality.provider,
-    model: personality.model,
-    system_prompt: systemPrompt,
-    api_key: apiKey,
-    history,
-  }
-
-  // 7. Stream
-  let fullContent = ""
-
-  await streamChat(
-    payload,
-    // onDelta
-    (token: string) => {
-      waitingForFirstToken.value = false
-      fullContent += token
-      messageStore.appendStreamingToken(placeholderId, token)
-      autoScroll()
-    },
-    // onDone
-    async () => {
-      waitingForFirstToken.value = false
-      // Save final message to backend
-      const saved = await messageStore.addAssistantMessage(
-        conversationId!,
-        personality.id,
-        fullContent,
-      )
-      if (saved) {
-        messageStore.finalizeMessage(placeholderId, saved)
-      } else {
-        messageStore.clearStreaming()
-      }
-    },
-    // onError
-    (error: Error) => {
-      waitingForFirstToken.value = false
-      toast.error(`Streaming error: ${error.message}`)
-      // Remove the placeholder message
-      const idx = messageStore.messages.findIndex(m => m.id === placeholderId)
-      if (idx !== -1) {
-        messageStore.messages.splice(idx, 1)
-      }
-      messageStore.clearStreaming()
-    },
-  )
-
-  // 8. Auto-name if new conversation
+  // 5. Auto-name if new conversation
   if (isNewConversation && conversationId) {
-    autoNameConversation(conversationId, content, personality)
+    const firstPersonality = enabledPersonalities.value[0]
+    if (firstPersonality) {
+      autoNameConversation(conversationId, content, firstPersonality)
+    }
   }
 }
 
@@ -223,6 +180,7 @@ function handleSwitch(id: string) {
 function handleNew() {
   conversationStore.switchTo(null)
   messageStore.clear()
+  orchestrationStore.clear()
 }
 
 async function handleRename(id: string, title: string) {
@@ -233,22 +191,42 @@ async function handleDelete(id: string) {
   await conversationStore.remove(id)
   if (conversationStore.currentId === null) {
     messageStore.clear()
+    orchestrationStore.clear()
   }
 }
 
 function handleStop() {
-  stopStreaming()
-  waitingForFirstToken.value = false
+  stopAll()
+}
+
+// --- Load project personalities ---
+
+async function loadProjectPersonalities() {
+  const projectId = projectStore.currentProjectId
+  if (!projectId) {
+    projectPersonalities.value = []
+    enabledMap.value = new Map()
+    return
+  }
+  const result = await personalityStore.fetchForProject(projectId)
+  projectPersonalities.value = result
+  const newMap = new Map<string, boolean>()
+  for (const p of result) {
+    const raw = p as any
+    newMap.set(p.id, raw.enabled === 1 || raw.enabled === true)
+  }
+  enabledMap.value = newMap
 }
 
 // --- Watchers ---
 
-// Load messages when conversation changes
+// Load messages and usage when conversation changes
 watch(
   () => conversationStore.currentId,
   async (newId) => {
     if (newId) {
       await messageStore.fetchForConversation(newId)
+      await orchestrationStore.loadUsage(newId)
       await nextTick()
       // Scroll to bottom when loading a conversation
       const el = scrollContainerRef.value
@@ -257,9 +235,15 @@ watch(
       }
     } else {
       messageStore.clear()
+      orchestrationStore.clear()
     }
   },
 )
+
+// Reload project personalities when project changes
+watch(() => projectStore.currentProjectId, () => {
+  loadProjectPersonalities()
+}, { immediate: true })
 </script>
 
 <template>
@@ -282,12 +266,12 @@ watch(
     >
       <!-- Empty state -->
       <div
-        v-if="messageStore.messages.length === 0 && !isStreaming"
+        v-if="messageStore.messages.length === 0 && !isOrchestrating"
         class="flex h-full flex-col items-center justify-center gap-3 text-muted-foreground"
       >
         <Icon icon="lucide:message-square" class="h-10 w-10 opacity-40" />
         <p class="text-sm">
-          {{ activePersonality ? 'Send a message to start a conversation' : 'Select a personality to start chatting' }}
+          {{ enabledPersonalities.length > 0 ? 'Send a message to start a conversation' : 'Enable personalities in the sidebar to start chatting' }}
         </p>
       </div>
 
@@ -299,18 +283,20 @@ watch(
             :date="group.date"
           />
           <ChatMessage
-            v-else-if="group.type === 'message' && group.messageIndex !== undefined && !(messageStore.messages[group.messageIndex].id === messageStore.streamingMessageId && !messageStore.messages[group.messageIndex].content)"
+            v-else-if="group.type === 'message' && group.messageIndex !== undefined && !(messageStore.messages[group.messageIndex].id.startsWith('streaming-') && !messageStore.messages[group.messageIndex].content)"
             :message="messageStore.messages[group.messageIndex]"
             :personality="getPersonalityForMessage(messageStore.messages[group.messageIndex].personality_id)"
-            :is-streaming="messageStore.messages[group.messageIndex].id === messageStore.streamingMessageId"
+            :is-streaming="isMessageStreaming(messageStore.messages[group.messageIndex])"
+            :is-error="isErrorMessage(messageStore.messages[group.messageIndex])"
             @stop="handleStop"
           />
         </template>
 
-        <!-- Typing indicator (before first token) -->
+        <!-- Typing indicators (one per evaluating personality) -->
         <TypingIndicator
-          v-if="waitingForFirstToken && activePersonality"
-          :personality="activePersonality"
+          v-for="p in evaluatingPersonalities"
+          :key="p.id"
+          :personality="p"
         />
       </div>
     </div>

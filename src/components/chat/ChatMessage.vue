@@ -3,21 +3,31 @@ import { computed } from "vue"
 import { Icon } from "@iconify/vue"
 import AvatarCircle from "@/components/personality/AvatarCircle.vue"
 import MarkdownRenderer from "@/components/chat/MarkdownRenderer.vue"
+import MentionChip from "@/components/chat/MentionChip.vue"
+import { useMention, type MentionSegment } from "@/composables/useMention"
+import { usePersonalityStore } from "@/stores/personalities"
 import type { Message, Personality } from "@/types/models"
 
 const props = withDefaults(defineProps<{
   message: Message
   personality: Personality | null
   isStreaming?: boolean
+  isError?: boolean
 }>(), {
   isStreaming: false,
+  isError: false,
 })
 
 const emit = defineEmits<{
   stop: []
+  retry: []
 }>()
 
+const personalityStore = usePersonalityStore()
+const { getMentionSegments } = useMention()
+
 const USER_COLOR = "#64748b"
+const PRIMARY_COLOR = "#6366f1" // indigo for @all chips
 
 const displayName = computed(() => {
   if (props.message.role === "user") return "You"
@@ -57,16 +67,36 @@ const formattedTime = computed(() => {
 })
 
 const isAssistant = computed(() => props.message.role === "assistant")
+const isUser = computed(() => props.message.role === "user")
 const borderColor = computed(() =>
   isAssistant.value ? props.personality?.avatar_color ?? USER_COLOR : "transparent"
 )
+
+/** For user messages, split content into text/mention segments for chip rendering. */
+const mentionSegments = computed<MentionSegment[]>(() => {
+  if (!isUser.value) return []
+  return getMentionSegments(props.message.content)
+})
+
+/** Whether user message has any mentions (determines rendering path). */
+const hasMentions = computed(() =>
+  isUser.value && mentionSegments.value.some(s => s.type === "mention"),
+)
+
+/** Look up the avatar color for a mention chip by personality ID. */
+function chipColor(personalityId?: string): string {
+  if (!personalityId || personalityId === "all") return PRIMARY_COLOR
+  const p = personalityStore.personalities.find(x => x.id === personalityId)
+  return p?.avatar_color ?? PRIMARY_COLOR
+}
 </script>
 
 <template>
   <div
     class="group flex gap-3 px-4 py-3"
+    :class="isError ? 'bg-red-500/5' : ''"
     :style="{
-      borderLeft: isAssistant ? `3px solid ${borderColor}` : '3px solid transparent',
+      borderLeft: isAssistant ? `3px solid ${isError ? '#ef4444' : borderColor}` : '3px solid transparent',
     }"
   >
     <!-- Avatar -->
@@ -85,12 +115,36 @@ const borderColor = computed(() =>
       </div>
 
       <!-- Message body -->
-      <div class="text-sm text-foreground">
+      <div class="text-sm" :class="isError ? 'text-red-400' : 'text-foreground'">
+        <div v-if="isError" class="flex items-start gap-2">
+          <Icon icon="lucide:alert-circle" class="h-4 w-4 mt-0.5 shrink-0 text-red-500" />
+          <span>{{ message.content.replace(/^\[Error:\s*/, '').replace(/\]$/, '') }}</span>
+        </div>
+        <!-- User messages with mentions: render segments with inline chips -->
+        <template v-else-if="hasMentions">
+          <span class="whitespace-pre-wrap"><template v-for="(seg, i) in mentionSegments" :key="i"><template v-if="seg.type === 'text'">{{ seg.content }}</template><MentionChip
+              v-else
+              :name="seg.content"
+              :color="chipColor(seg.personalityId)"
+            /></template></span>
+        </template>
+        <!-- Assistant messages (or user messages without mentions): use MarkdownRenderer -->
         <MarkdownRenderer
+          v-else
           :content="message.content"
           :streaming="isStreaming"
         />
       </div>
+
+      <!-- Retry button for error messages -->
+      <button
+        v-if="isError"
+        class="mt-2 flex items-center gap-1 rounded-md border border-red-500/30 px-2 py-1 text-xs text-red-400 transition-colors hover:bg-red-500/10"
+        @click="emit('retry')"
+      >
+        <Icon icon="lucide:refresh-cw" class="h-3 w-3" />
+        Retry
+      </button>
 
       <!-- Stop button during streaming -->
       <button
