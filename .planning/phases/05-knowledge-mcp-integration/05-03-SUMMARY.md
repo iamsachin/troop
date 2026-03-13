@@ -66,7 +66,7 @@ completed: 2026-03-13
 - **Duration:** 5 min
 - **Started:** 2026-03-13T17:08:07Z
 - **Completed:** 2026-03-13T17:13:07Z
-- **Tasks:** 2 (auto) + 1 (checkpoint)
+- **Tasks:** 2 (auto) + 1 (checkpoint, approved)
 - **Files modified:** 12
 
 ## Accomplishments
@@ -85,6 +85,7 @@ Each task was committed atomically:
 1. **Task 1: TypeScript types, composables, and personality modal tabs** - `802b521` (feat)
 2. **Task 2: Chat tool-call indicators, URL preview cards, and orchestration wiring** - `071199f` (feat)
 3. **Bug fix: resolve UAT bugs in knowledge, MCP, and UI components** - `2cefb64` (fix)
+4. **Task 3: Verify Knowledge tab, MCP tab, tool indicators, and URL previews** - checkpoint approved
 
 ## Files Created/Modified
 - `src/types/models.ts` - Added KnowledgeAttachment, McpServer, ToolCallEvent, UrlPreview types; extended OrchestrateEvent

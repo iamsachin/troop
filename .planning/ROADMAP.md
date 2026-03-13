@@ -16,7 +16,7 @@ Decimal phases appear between their surrounding integers in numeric order.
 - [x] **Phase 2: Personality and Project Management** - Full personality CRUD, project management, and split-panel UI layout (completed 2026-03-12)
 - [x] **Phase 3: Single-Agent Streaming Chat** - Working chat with one personality streaming responses in real-time (completed 2026-03-12)
 - [ ] **Phase 4: Multi-Agent Orchestration** - Group chat with relevance-based routing, mentions, toggles, and per-personality monitoring (gap closure in progress)
-- [ ] **Phase 5: Knowledge and MCP Integration** - File/link knowledge attachment and MCP tool configuration per personality
+- [x] **Phase 5: Knowledge and MCP Integration** - File/link knowledge attachment and MCP tool configuration per personality (completed 2026-03-13)
 - [ ] **Phase 6: Polish and Distribution** - Message editing, conversation export/search, keyboard shortcuts, and production packaging
 
 ## Phase Details
@@ -101,9 +101,9 @@ Plans:
 **Plans**: 3 plans
 
 Plans:
-- [ ] 05-01-PLAN.md -- Backend: DB schema, crawl service, knowledge CRUD API, knowledge injection, URL preprocessing
-- [ ] 05-02-PLAN.md -- Backend: MCP config CRUD, MCP manager service, tool-use streaming loop in orchestrator
-- [ ] 05-03-PLAN.md -- Frontend: types, Knowledge/MCP tabs in modal, tool-call indicators, URL preview cards
+- [x] 05-01-PLAN.md -- Backend: DB schema, crawl service, knowledge CRUD API, knowledge injection, URL preprocessing
+- [x] 05-02-PLAN.md -- Backend: MCP config CRUD, MCP manager service, tool-use streaming loop in orchestrator
+- [x] 05-03-PLAN.md -- Frontend: types, Knowledge/MCP tabs in modal, tool-call indicators, URL preview cards
 
 ### Phase 6: Polish and Distribution
 **Goal**: The app is production-ready with power-user features, robust error handling, and clean packaging
@@ -131,5 +131,5 @@ Phases execute in numeric order: 1 -> 2 -> 3 -> 4 -> 5 -> 6
 | 2. Personality and Project Management | 4/4 | Complete   | 2026-03-12 |
 | 3. Single-Agent Streaming Chat | 3/3 | Complete   | 2026-03-12 |
 | 4. Multi-Agent Orchestration | 4/5 | Gap closure | - |
-| 5. Knowledge and MCP Integration | 0/3 | Planned | - |
+| 5. Knowledge and MCP Integration | 3/3 | Complete | 2026-03-13 |
 | 6. Polish and Distribution | 0/2 | Not started | - |
