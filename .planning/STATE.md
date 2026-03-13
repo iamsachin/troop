@@ -3,15 +3,15 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: executing
-stopped_at: Completed 05-01-PLAN.md
-last_updated: "2026-03-13T15:48:24.406Z"
+stopped_at: Completed 05-02-PLAN.md
+last_updated: "2026-03-13T15:57:32.377Z"
 last_activity: 2026-03-13 -- Completed Plan 05-01 (knowledge backend foundation)
 progress:
   total_phases: 6
   completed_phases: 4
   total_plans: 18
-  completed_plans: 16
-  percent: 78
+  completed_plans: 17
+  percent: 94
 ---
 
 # Project State
@@ -21,16 +21,16 @@ progress:
 See: .planning/PROJECT.md (updated 2026-03-11)
 
 **Core value:** Users can create specialized AI personalities and have them collaboratively answer questions in a group conversation, each contributing based on their expertise and relevance.
-**Current focus:** Phase 4: Multi-Agent Orchestration
+**Current focus:** Phase 5: Knowledge and MCP Integration
 
 ## Current Position
 
 Phase: 5 of 6 (Knowledge and MCP Integration)
-Plan: 1 of 2 in current phase
+Plan: 2 of 3 in current phase
 Status: In Progress
-Last activity: 2026-03-13 -- Completed Plan 05-01 (knowledge backend foundation)
+Last activity: 2026-03-13 -- Completed Plan 05-02 (MCP server integration)
 
-Progress: [████████░░] 78%
+Progress: [█████████░] 94%
 
 ## Performance Metrics
 
@@ -61,6 +61,7 @@ Progress: [████████░░] 78%
 | Phase 04 P04 | 8min | 2 tasks | 6 files |
 | Phase 04 P05 | 1min | 1 tasks | 2 files |
 | Phase 05 P01 | 6min | 2 tasks | 8 files |
+| Phase 05 P02 | 6min | 2 tasks | 6 files |
 
 ## Accumulated Context
 
@@ -120,6 +121,9 @@ Recent decisions affecting current work:
 - [Phase 05]: Crawl4AI uses AsyncHTTPCrawlerStrategy (no Playwright) to avoid browser dependency
 - [Phase 05]: Knowledge injection uses section headers for clear LLM context delineation
 - [Phase 05]: URL preprocessing limited to 3 URLs max, 5000 chars per URL to prevent context bloat
+- [Phase 05]: Tool-use streaming functions separate from usage-only for backward compatibility
+- [Phase 05]: Max 5 tool call rounds per message prevents infinite MCP tool loops
+- [Phase 05]: MCP tool executor errors return error string to LLM instead of crashing stream
 
 ### Pending Todos
 
@@ -134,6 +138,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-03-13T15:48:24.404Z
-Stopped at: Completed 05-01-PLAN.md
+Last session: 2026-03-13T15:57:32.375Z
+Stopped at: Completed 05-02-PLAN.md
 Resume file: None
