@@ -72,18 +72,30 @@ function envPairsToRecord(pairs: Array<{ key: string; value: string }>): Record<
 }
 
 async function handleAdd() {
-  if (!addName.value.trim() || !addCommand.value.trim()) return
   adding.value = true
   try {
     if (jsonEditMode.value && jsonContent.value.trim()) {
-      const parsed = JSON.parse(jsonContent.value)
+      // Replace smart/curly quotes with straight quotes (macOS auto-correct)
+      const sanitized = jsonContent.value
+        .replace(/[\u201C\u201D\u201E\u201F\u2033\u2036]/g, '"')
+        .replace(/[\u2018\u2019\u201A\u201B\u2032\u2035]/g, "'")
+      const parsed = JSON.parse(sanitized)
+      if (!parsed.name || !parsed.command) {
+        adding.value = false
+        toast.error("JSON must include 'name' and 'command' fields")
+        return
+      }
       await addServer({
-        name: parsed.name || addName.value.trim(),
-        command: parsed.command || addCommand.value.trim(),
+        name: parsed.name,
+        command: parsed.command,
         args: parsed.args || [],
         env: parsed.env || {},
       })
     } else {
+      if (!addName.value.trim() || !addCommand.value.trim()) {
+        adding.value = false
+        return
+      }
       await addServer({
         name: addName.value.trim(),
         command: addCommand.value.trim(),

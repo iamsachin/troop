@@ -20,8 +20,8 @@ async def test_crawl_url_returns_dict():
 
         mock_result = AsyncMock()
         mock_result.success = True
-        mock_result.markdown_v2 = AsyncMock()
-        mock_result.markdown_v2.raw_markdown = "# Page Title\n\nSome content here"
+        mock_result.markdown = AsyncMock()
+        mock_result.markdown.raw_markdown = "# Page Title\n\nSome content here"
         mock_result.metadata = {"title": "Page Title"}
         instance.arun.return_value = mock_result
 

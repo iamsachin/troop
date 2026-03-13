@@ -23,7 +23,7 @@ async def crawl_url(url: str, max_chars: int = 50000) -> dict:
         if not result.success:
             raise RuntimeError(f"Failed to crawl URL: {url}")
 
-        content = result.markdown_v2.raw_markdown or ""
+        content = result.markdown.raw_markdown or ""
         content = content[:max_chars]
         title = (result.metadata or {}).get("title", "") or ""
 

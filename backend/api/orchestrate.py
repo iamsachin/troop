@@ -646,7 +646,7 @@ async def orchestrate_stream(request: OrchestrateRequest) -> AsyncGenerator[str,
             # If we can't determine which personality, skip
             continue
         p, is_relevant = result
-        yield _sse_event({"type": "relevance_result", "personality_id": p.id, "relevant": is_relevant})
+        yield _sse_event({"type": "relevance_result", "personality_id": p.id, "personality_name": p.name, "relevant": is_relevant, "message_preview": enriched_message[:200]})
         await _log_activity(conv_id, p.id, "relevance_check", json.dumps({"relevant": is_relevant}))
         if is_relevant:
             relevant.append(p)

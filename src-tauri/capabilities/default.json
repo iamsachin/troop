@@ -16,6 +16,7 @@
       ]
     },
     "shell:allow-execute",
-    "keyring:default"
+    "keyring:default",
+    "dialog:default"
   ]
 }

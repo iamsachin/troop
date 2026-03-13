@@ -185,7 +185,7 @@ async function handleSave() {
 
 <template>
   <Dialog :open="open" @update:open="emit('update:open', $event)">
-    <DialogContent class="max-w-lg max-h-[85vh] overflow-y-auto">
+    <DialogContent class="sm:!max-w-2xl max-h-[85vh] overflow-y-auto overflow-x-hidden">
       <DialogHeader>
         <DialogTitle>{{ title }}</DialogTitle>
         <DialogDescription>
@@ -194,7 +194,7 @@ async function handleSave() {
       </DialogHeader>
 
       <!-- Tabbed layout for editing; plain form for creating -->
-      <Tabs v-if="isEdit && editingPersonality" default-value="general" class="py-2">
+      <Tabs v-if="isEdit && editingPersonality" default-value="general" class="min-w-0 overflow-hidden py-2">
         <TabsList class="grid w-full grid-cols-3">
           <TabsTrigger value="general">General</TabsTrigger>
           <TabsTrigger value="knowledge">Knowledge</TabsTrigger>
@@ -287,11 +287,11 @@ async function handleSave() {
           </div>
         </TabsContent>
 
-        <TabsContent value="knowledge" class="pt-2">
+        <TabsContent value="knowledge" class="min-w-0 overflow-hidden pt-2">
           <KnowledgeTab :personality-id="editingPersonality!.id" />
         </TabsContent>
 
-        <TabsContent value="mcp" class="pt-2">
+        <TabsContent value="mcp" class="min-w-0 overflow-hidden pt-2">
           <McpTab :personality-id="editingPersonality!.id" />
         </TabsContent>
       </Tabs>

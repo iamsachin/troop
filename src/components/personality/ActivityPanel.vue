@@ -11,6 +11,7 @@ const props = defineProps<{
 
 const orchestrationStore = useOrchestrationStore()
 const showLogs = ref(false)
+const expandedLogId = ref<string | null>(null)
 
 const status = computed<PersonalityStatus>(() =>
   orchestrationStore.getStatus(props.personality.id)
@@ -56,6 +57,14 @@ function formatEventType(eventType: string): string {
 function formatTime(iso: string): string {
   const d = new Date(iso)
   return d.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit", second: "2-digit" })
+}
+
+function parseDetail(detail: string): string {
+  try {
+    return JSON.stringify(JSON.parse(detail), null, 2)
+  } catch {
+    return detail
+  }
 }
 </script>
 
@@ -118,10 +127,24 @@ function formatTime(iso: string): string {
       <div
         v-for="log in logs"
         :key="log.id"
-        class="flex items-start gap-2 text-muted-foreground"
+        class="text-muted-foreground"
       >
-        <span class="shrink-0 text-[10px]">{{ formatTime(log.created_at) }}</span>
-        <span class="truncate">{{ formatEventType(log.event_type) }}</span>
+        <button
+          class="flex w-full items-start gap-2 text-left hover:text-foreground transition-colors"
+          @click.stop="expandedLogId = expandedLogId === log.id ? null : log.id"
+        >
+          <span class="shrink-0 text-[10px]">{{ formatTime(log.created_at) }}</span>
+          <span class="truncate">{{ formatEventType(log.event_type) }}</span>
+          <Icon
+            icon="lucide:chevron-right"
+            class="ml-auto h-3 w-3 shrink-0 transition-transform"
+            :class="expandedLogId === log.id ? 'rotate-90' : ''"
+          />
+        </button>
+        <pre
+          v-if="expandedLogId === log.id && log.detail"
+          class="mt-1 max-h-40 overflow-auto whitespace-pre-wrap break-all rounded bg-muted p-2 text-[10px]"
+        >{{ parseDetail(log.detail) }}</pre>
       </div>
     </div>
   </div>

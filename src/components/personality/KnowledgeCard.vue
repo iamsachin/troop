@@ -2,6 +2,7 @@
 import { computed, ref } from "vue"
 import { Icon } from "@iconify/vue"
 import { Button } from "@/components/ui/button"
+import MarkdownRenderer from "@/components/chat/MarkdownRenderer.vue"
 import type { KnowledgeAttachment } from "@/types/models"
 
 const props = defineProps<{
@@ -15,6 +16,8 @@ const emit = defineEmits<{
 
 const confirmingDelete = ref(false)
 const refreshing = ref(false)
+const expanded = ref(false)
+const viewMode = ref<"rendered" | "raw">("rendered")
 
 const typeIcon = computed(() => {
   switch (props.attachment.type) {
@@ -61,7 +64,7 @@ async function handleRefresh() {
 </script>
 
 <template>
-  <div class="flex items-start gap-3 rounded-lg border border-border bg-card p-3">
+  <div class="flex items-start gap-3 overflow-hidden rounded-lg border border-border bg-card p-3">
     <!-- Type icon -->
     <div class="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-muted">
       <Icon :icon="typeIcon" class="h-4 w-4 text-muted-foreground" />
@@ -103,8 +106,29 @@ async function handleRefresh() {
         </div>
       </div>
 
-      <!-- Content preview -->
-      <p class="mt-1.5 line-clamp-3 whitespace-pre-wrap text-xs text-muted-foreground">{{ contentPreview }}</p>
+      <!-- Content preview / full -->
+      <div class="mt-1.5">
+        <div v-if="!expanded" class="cursor-pointer" @click="expanded = true">
+          <p class="line-clamp-3 whitespace-pre-wrap break-words text-xs text-muted-foreground">{{ contentPreview }}</p>
+        </div>
+        <div v-else class="max-h-64 overflow-y-auto">
+          <div v-if="viewMode === 'rendered'" class="text-xs text-muted-foreground">
+            <MarkdownRenderer :content="attachment.content" />
+          </div>
+          <pre v-else class="whitespace-pre-wrap break-all text-xs text-muted-foreground">{{ attachment.content }}</pre>
+        </div>
+        <div class="mt-1 flex items-center gap-2">
+          <button class="text-xs text-primary/70 hover:text-primary" @click="expanded = !expanded">
+            {{ expanded ? "Show less" : "Show more" }}
+          </button>
+          <template v-if="expanded">
+            <span class="text-xs text-muted-foreground/40">|</span>
+            <button class="text-xs text-primary/70 hover:text-primary" @click="viewMode = viewMode === 'rendered' ? 'raw' : 'rendered'">
+              {{ viewMode === 'rendered' ? 'Raw' : 'Rendered' }}
+            </button>
+          </template>
+        </div>
+      </div>
 
       <!-- Last fetched (URL only) -->
       <p v-if="attachment.type === 'url' && lastFetched" class="mt-1 text-xs text-muted-foreground/70">
