@@ -51,7 +51,7 @@ export function useKnowledge(personalityId: Ref<string>) {
     const response = await invoke<string>("proxy_request", {
       path: `api/knowledge/${personalityId.value}`,
       method: "POST",
-      body: JSON.stringify({ type: "file", name, content: filePath }),
+      body: JSON.stringify({ type: "file", name, file_path: filePath }),
     })
     const attachment = JSON.parse(response) as KnowledgeAttachment
     attachments.value.push(attachment)
