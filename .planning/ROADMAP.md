@@ -98,11 +98,12 @@ Plans:
   1. User can attach files and links to a personality that get injected as context during conversations
   2. User can configure MCP servers per personality for both live tool calling and context injection
   3. Chat-level tools (web fetch/crawl) preprocess links and URLs before personalities respond to the content
-**Plans**: TBD
+**Plans**: 3 plans
 
 Plans:
-- [ ] 05-01: TBD
-- [ ] 05-02: TBD
+- [ ] 05-01-PLAN.md -- Backend: DB schema, crawl service, knowledge CRUD API, knowledge injection, URL preprocessing
+- [ ] 05-02-PLAN.md -- Backend: MCP config CRUD, MCP manager service, tool-use streaming loop in orchestrator
+- [ ] 05-03-PLAN.md -- Frontend: types, Knowledge/MCP tabs in modal, tool-call indicators, URL preview cards
 
 ### Phase 6: Polish and Distribution
 **Goal**: The app is production-ready with power-user features, robust error handling, and clean packaging
@@ -130,5 +131,5 @@ Phases execute in numeric order: 1 -> 2 -> 3 -> 4 -> 5 -> 6
 | 2. Personality and Project Management | 4/4 | Complete   | 2026-03-12 |
 | 3. Single-Agent Streaming Chat | 3/3 | Complete   | 2026-03-12 |
 | 4. Multi-Agent Orchestration | 4/5 | Gap closure | - |
-| 5. Knowledge and MCP Integration | 0/2 | Not started | - |
+| 5. Knowledge and MCP Integration | 0/3 | Planned | - |
 | 6. Polish and Distribution | 0/2 | Not started | - |
