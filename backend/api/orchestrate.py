@@ -5,7 +5,7 @@ import json
 import re
 import uuid
 from datetime import datetime, timezone
-from typing import AsyncGenerator
+from typing import AsyncGenerator, Callable
 
 import httpx
 from fastapi import APIRouter
@@ -15,7 +15,10 @@ from pydantic import BaseModel
 from api.chat import HistoryMessage, ChatStreamRequest, _sse_event
 from db.database import get_db
 from services.crawl import crawl_url
+from services.mcp_manager import mcp_manager, mcp_tools_to_anthropic, mcp_tools_to_openai
 from services.relevance import check_relevance
+
+MAX_TOOL_ROUNDS = 5
 
 router = APIRouter()
 
@@ -302,6 +305,277 @@ async def _stream_anthropic_with_usage(
 
 
 # ---------------------------------------------------------------------------
+# Tool-use streaming helpers
+# ---------------------------------------------------------------------------
+
+
+async def _stream_openai_with_tools(
+    request: ChatStreamRequest,
+    tools: list[dict],
+    tool_executor: Callable,
+) -> AsyncGenerator[dict, None]:
+    """Stream OpenAI with tool-use support. Handles tool call rounds up to MAX_TOOL_ROUNDS."""
+    messages = [
+        {"role": "system", "content": request.system_prompt},
+        *[{"role": m.role, "content": m.content} for m in request.history],
+    ]
+    total_tokens = 0
+
+    for round_num in range(MAX_TOOL_ROUNDS):
+        tool_calls_accum: dict[int, dict] = {}  # index -> {id, name, arguments}
+        has_tool_calls = False
+
+        try:
+            async with httpx.AsyncClient(timeout=60.0) as client:
+                body = {
+                    "model": request.model,
+                    "messages": messages,
+                    "stream": True,
+                    "stream_options": {"include_usage": True},
+                    "tools": tools,
+                }
+                async with client.stream(
+                    "POST",
+                    "https://api.openai.com/v1/chat/completions",
+                    headers={"Authorization": f"Bearer {request.api_key}"},
+                    json=body,
+                ) as resp:
+                    async for line in resp.aiter_lines():
+                        line = line.strip()
+                        if not line.startswith("data:"):
+                            continue
+                        payload = line[len("data:"):].strip()
+                        if payload == "[DONE]":
+                            break
+                        try:
+                            chunk = json.loads(payload)
+                            usage = chunk.get("usage")
+                            if usage:
+                                total_tokens = usage.get("total_tokens", 0)
+                            choice = chunk.get("choices", [{}])[0]
+                            delta = choice.get("delta", {})
+                            finish_reason = choice.get("finish_reason")
+
+                            # Accumulate tool calls
+                            tc_list = delta.get("tool_calls", [])
+                            for tc in tc_list:
+                                idx = tc.get("index", 0)
+                                if idx not in tool_calls_accum:
+                                    tool_calls_accum[idx] = {
+                                        "id": tc.get("id", ""),
+                                        "name": tc.get("function", {}).get("name", ""),
+                                        "arguments": "",
+                                    }
+                                else:
+                                    if tc.get("id"):
+                                        tool_calls_accum[idx]["id"] = tc["id"]
+                                    if tc.get("function", {}).get("name"):
+                                        tool_calls_accum[idx]["name"] = tc["function"]["name"]
+                                tool_calls_accum[idx]["arguments"] += tc.get("function", {}).get("arguments", "")
+
+                            # Text content
+                            text = delta.get("content")
+                            if text:
+                                yield {"type": "delta", "text": text}
+
+                            if finish_reason == "tool_calls":
+                                has_tool_calls = True
+
+                        except (json.JSONDecodeError, IndexError, KeyError):
+                            continue
+        except Exception as exc:
+            yield {"type": "error", "message": str(exc)}
+            return
+
+        if not has_tool_calls or not tool_calls_accum:
+            # No tool calls -- done
+            yield {"type": "done", "usage": {"total_tokens": total_tokens}}
+            return
+
+        # Execute tool calls and build assistant + tool messages
+        assistant_tool_calls = []
+        for idx in sorted(tool_calls_accum.keys()):
+            tc = tool_calls_accum[idx]
+            assistant_tool_calls.append({
+                "id": tc["id"],
+                "type": "function",
+                "function": {"name": tc["name"], "arguments": tc["arguments"]},
+            })
+
+        messages.append({"role": "assistant", "tool_calls": assistant_tool_calls})
+
+        for tc_msg in assistant_tool_calls:
+            tc_name = tc_msg["function"]["name"]
+            try:
+                tc_args = json.loads(tc_msg["function"]["arguments"])
+            except json.JSONDecodeError:
+                tc_args = {}
+
+            yield {"type": "tool_use", "tool_name": tc_name, "tool_input": tc_args}
+
+            try:
+                result = await tool_executor(tc_name, tc_args)
+                result_str = str(result)
+            except Exception as exc:
+                result_str = f"Error: {exc}"
+                yield {"type": "tool_error", "tool_name": tc_name, "error": str(exc)}
+
+            yield {"type": "tool_result", "tool_name": tc_name, "result_preview": result_str[:200]}
+            messages.append({
+                "role": "tool",
+                "tool_call_id": tc_msg["id"],
+                "content": result_str,
+            })
+
+    # Reached max rounds
+    yield {"type": "done", "usage": {"total_tokens": total_tokens}}
+
+
+async def _stream_anthropic_with_tools(
+    request: ChatStreamRequest,
+    tools: list[dict],
+    tool_executor: Callable,
+) -> AsyncGenerator[dict, None]:
+    """Stream Anthropic with tool-use support. Handles tool call rounds up to MAX_TOOL_ROUNDS."""
+    messages = [{"role": m.role, "content": m.content} for m in request.history]
+    input_tokens = 0
+    output_tokens = 0
+
+    for round_num in range(MAX_TOOL_ROUNDS):
+        # Track tool use blocks in this response
+        current_tool_id = None
+        current_tool_name = None
+        current_tool_json = ""
+        tool_use_blocks: list[dict] = []  # accumulated tool calls
+        text_blocks: list[str] = []
+        stop_reason = None
+
+        try:
+            async with httpx.AsyncClient(timeout=60.0) as client:
+                body = {
+                    "model": request.model,
+                    "max_tokens": 4096,
+                    "system": request.system_prompt,
+                    "messages": messages,
+                    "stream": True,
+                    "tools": tools,
+                }
+                async with client.stream(
+                    "POST",
+                    "https://api.anthropic.com/v1/messages",
+                    headers={
+                        "x-api-key": request.api_key,
+                        "anthropic-version": "2023-06-01",
+                        "content-type": "application/json",
+                    },
+                    json=body,
+                ) as resp:
+                    async for line in resp.aiter_lines():
+                        line = line.strip()
+                        if not line.startswith("data:"):
+                            continue
+                        payload = line[len("data:"):].strip()
+                        try:
+                            chunk = json.loads(payload)
+                            event_type = chunk.get("type", "")
+
+                            if event_type == "message_start":
+                                usage = chunk.get("message", {}).get("usage", {})
+                                input_tokens = usage.get("input_tokens", 0)
+
+                            elif event_type == "content_block_start":
+                                block = chunk.get("content_block", {})
+                                if block.get("type") == "tool_use":
+                                    current_tool_id = block.get("id", "")
+                                    current_tool_name = block.get("name", "")
+                                    current_tool_json = ""
+
+                            elif event_type == "content_block_delta":
+                                delta = chunk.get("delta", {})
+                                delta_type = delta.get("type", "")
+                                if delta_type == "text_delta":
+                                    text = delta.get("text", "")
+                                    if text:
+                                        yield {"type": "delta", "text": text}
+                                        text_blocks.append(text)
+                                elif delta_type == "input_json_delta":
+                                    current_tool_json += delta.get("partial_json", "")
+
+                            elif event_type == "content_block_stop":
+                                if current_tool_name:
+                                    try:
+                                        tool_input = json.loads(current_tool_json)
+                                    except json.JSONDecodeError:
+                                        tool_input = {}
+                                    tool_use_blocks.append({
+                                        "id": current_tool_id,
+                                        "name": current_tool_name,
+                                        "input": tool_input,
+                                    })
+                                    yield {"type": "tool_use", "tool_name": current_tool_name, "tool_input": tool_input}
+                                    current_tool_name = None
+                                    current_tool_id = None
+                                    current_tool_json = ""
+
+                            elif event_type == "message_delta":
+                                usage = chunk.get("usage", {})
+                                output_tokens = usage.get("output_tokens", 0)
+                                stop_reason = chunk.get("delta", {}).get("stop_reason")
+
+                            elif event_type == "message_stop":
+                                pass  # handled below
+
+                        except (json.JSONDecodeError, KeyError):
+                            continue
+        except Exception as exc:
+            yield {"type": "error", "message": str(exc)}
+            return
+
+        if not tool_use_blocks or stop_reason != "tool_use":
+            # No tool use -- done
+            total = input_tokens + output_tokens
+            yield {"type": "done", "usage": {"total_tokens": total}}
+            return
+
+        # Build assistant content blocks and execute tools
+        assistant_content = []
+        for text in text_blocks:
+            assistant_content.append({"type": "text", "text": text})
+        for tb in tool_use_blocks:
+            assistant_content.append({
+                "type": "tool_use",
+                "id": tb["id"],
+                "name": tb["name"],
+                "input": tb["input"],
+            })
+
+        messages.append({"role": "assistant", "content": assistant_content})
+
+        # Execute tools and build tool_result content
+        tool_results = []
+        for tb in tool_use_blocks:
+            try:
+                result = await tool_executor(tb["name"], tb["input"])
+                result_str = str(result)
+            except Exception as exc:
+                result_str = f"Error: {exc}"
+                yield {"type": "tool_error", "tool_name": tb["name"], "error": str(exc)}
+
+            yield {"type": "tool_result", "tool_name": tb["name"], "result_preview": result_str[:200]}
+            tool_results.append({
+                "type": "tool_result",
+                "tool_use_id": tb["id"],
+                "content": result_str,
+            })
+
+        messages.append({"role": "user", "content": tool_results})
+
+    # Reached max rounds
+    total = input_tokens + output_tokens
+    yield {"type": "done", "usage": {"total_tokens": total}}
+
+
+# ---------------------------------------------------------------------------
 # Orchestration core
 # ---------------------------------------------------------------------------
 
@@ -420,10 +694,63 @@ async def orchestrate_stream(request: OrchestrateRequest) -> AsyncGenerator[str,
                 history=request.history,
             )
 
-            if p.provider == "openai":
-                gen = _stream_openai_with_usage(chat_req)
-            else:
-                gen = _stream_anthropic_with_usage(chat_req)
+            # Load MCP configs for this personality
+            mcp_configs = []
+            try:
+                mcp_db = await get_db()
+                try:
+                    cursor = await mcp_db.execute(
+                        "SELECT id, name, command, args, env FROM mcp_servers WHERE personality_id = ? AND enabled = 1",
+                        (p.id,),
+                    )
+                    mcp_rows = await cursor.fetchall()
+                    for row in mcp_rows:
+                        mcp_configs.append({
+                            "id": row["id"],
+                            "name": row["name"],
+                            "command": row["command"],
+                            "args": json.loads(row["args"]),
+                            "env": json.loads(row["env"]),
+                        })
+                finally:
+                    await mcp_db.close()
+            except Exception:
+                pass  # MCP config loading failure should not block
+
+            gen = None
+            if mcp_configs:
+                try:
+                    # Collect tools from all MCP servers
+                    all_tools = []
+                    config_map: dict[str, dict] = {}  # tool_name -> config
+                    for cfg in mcp_configs:
+                        tools = await mcp_manager.get_tools(p.id, cfg)
+                        for t in tools:
+                            config_map[t.name] = cfg
+                        if p.provider == "openai":
+                            all_tools.extend(mcp_tools_to_openai(tools))
+                        else:
+                            all_tools.extend(mcp_tools_to_anthropic(tools))
+
+                    async def tool_executor(tool_name: str, arguments: dict) -> str:
+                        cfg = config_map.get(tool_name)
+                        if not cfg:
+                            return f"Error: Unknown tool {tool_name}"
+                        return await mcp_manager.call_tool(p.id, cfg, tool_name, arguments)
+
+                    if p.provider == "openai":
+                        gen = _stream_openai_with_tools(chat_req, all_tools, tool_executor)
+                    else:
+                        gen = _stream_anthropic_with_tools(chat_req, all_tools, tool_executor)
+                except Exception as exc:
+                    await queue.put({"type": "tool_error", "personality_id": p.id, "error": str(exc)})
+                    # Fall back to streaming without tools
+
+            if gen is None:
+                if p.provider == "openai":
+                    gen = _stream_openai_with_usage(chat_req)
+                else:
+                    gen = _stream_anthropic_with_usage(chat_req)
 
             total_tokens = 0
             async for event in gen:
