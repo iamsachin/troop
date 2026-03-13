@@ -4,7 +4,7 @@ import { useMessageStore } from "@/stores/messages"
 import { useStreaming, type OrchestratePayload, type PersonalityPayload } from "@/composables/useStreaming"
 import { useAutoScroll } from "@/composables/useAutoScroll"
 import { getKey, type Provider } from "@/composables/useApiKeys"
-import type { Personality, OrchestrateEvent, ActivityLogEntry } from "@/types/models"
+import type { Personality, OrchestrateEvent, ActivityLogEntry, ToolCallEvent, UrlPreview } from "@/types/models"
 import { invoke } from "@tauri-apps/api/core"
 
 /**
@@ -22,6 +22,15 @@ export function useOrchestration(
 
   /** Accumulated content per personality for saving on finalize. */
   const accumulatedContent = ref<Map<string, string>>(new Map())
+
+  /** URL previews keyed by user message ID. */
+  const urlPreviews = ref<Map<string, UrlPreview[]>>(new Map())
+
+  /** Tool calls keyed by assistant message ID (personality streaming placeholder). */
+  const toolCalls = ref<Map<string, ToolCallEvent[]>>(new Map())
+
+  /** Current user message ID (for associating URL previews). */
+  let currentUserMessageId: string | null = null
 
   /** Current conversation ID being orchestrated (set during orchestrate()). */
   let currentConversationId: string | null = null
@@ -150,6 +159,52 @@ export function useOrchestration(
         break
       }
 
+      case "url_previews": {
+        if (event.previews && currentUserMessageId) {
+          urlPreviews.value = new Map(urlPreviews.value.set(currentUserMessageId, event.previews))
+        }
+        break
+      }
+
+      case "tool_use": {
+        if (pid && event.tool_name) {
+          const placeholderId = messageStore.getStreamingPlaceholderId(pid)
+          const key = placeholderId ?? pid
+          const existing = toolCalls.value.get(key) ?? []
+          const entry: ToolCallEvent = {
+            tool_name: event.tool_name,
+            tool_input: event.tool_input ?? {},
+            status: "calling",
+          }
+          existing.push(entry)
+          toolCalls.value = new Map(toolCalls.value.set(key, existing))
+        }
+        break
+      }
+
+      case "tool_result": {
+        if (pid && event.tool_name) {
+          const placeholderId = messageStore.getStreamingPlaceholderId(pid)
+          const key = placeholderId ?? pid
+          const existing = toolCalls.value.get(key) ?? []
+          const entry = existing.find(
+            (e) => e.tool_name === event.tool_name && e.status === "calling",
+          )
+          if (entry) {
+            entry.result_preview = event.result_preview ?? ""
+            entry.status = "done"
+            toolCalls.value = new Map(toolCalls.value.set(key, [...existing]))
+          }
+        }
+        break
+      }
+
+      case "knowledge_truncated": {
+        // Could show a toast or inline warning; for now log it
+        console.warn(`Knowledge truncated for personality ${pid}`)
+        break
+      }
+
       case "all_done": {
         orchestrationStore.finishOrchestration()
         break
@@ -165,9 +220,13 @@ export function useOrchestration(
     messageContent: string,
     personalities: Personality[],
     mentionedIds: string[] = [],
+    userMessageId?: string,
   ) {
     currentConversationId = conversationId
     accumulatedContent.value = new Map()
+    urlPreviews.value = new Map()
+    toolCalls.value = new Map()
+    currentUserMessageId = userMessageId ?? null
 
     // Filter out personalities that are not enabled (check for enabled field if present)
     const activePersonalities = personalities
@@ -270,11 +329,14 @@ export function useOrchestration(
     orchestrationStore.finishOrchestration()
     accumulatedContent.value = new Map()
     currentConversationId = null
+    currentUserMessageId = null
   }
 
   return {
     orchestrate,
     stopAll,
     isOrchestrating: isOrchestrationStreaming,
+    urlPreviews,
+    toolCalls,
   }
 }

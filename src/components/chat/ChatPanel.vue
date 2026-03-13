@@ -26,7 +26,7 @@ const orchestrationStore = useOrchestrationStore()
 
 const scrollContainerRef = ref<HTMLElement | null>(null)
 const { showJumpButton, scrollToBottom, autoScroll, onScroll } = useAutoScroll(scrollContainerRef)
-const { orchestrate, stopAll, isOrchestrating } = useOrchestration(scrollContainerRef)
+const { orchestrate, stopAll, isOrchestrating, urlPreviews, toolCalls } = useOrchestration(scrollContainerRef)
 
 // Enabled project personalities (fetched with enabled flag)
 const projectPersonalities = ref<Personality[]>([])
@@ -132,7 +132,7 @@ async function handleSend(content: string) {
   }
 
   // 4. Orchestrate all enabled personalities
-  await orchestrate(conversationId, content, enabledPersonalities.value, mentionedIds)
+  await orchestrate(conversationId, content, enabledPersonalities.value, mentionedIds, userMessage.id)
 
   // 5. Auto-name if new conversation
   if (isNewConversation && conversationId) {
@@ -293,6 +293,8 @@ watch(() => projectStore.currentProjectId, () => {
             :personality="getPersonalityForMessage(messageStore.messages[group.messageIndex].personality_id)"
             :is-streaming="isMessageStreaming(messageStore.messages[group.messageIndex])"
             :is-error="isErrorMessage(messageStore.messages[group.messageIndex])"
+            :url-previews="urlPreviews.get(messageStore.messages[group.messageIndex].id)"
+            :tool-calls="toolCalls.get(messageStore.messages[group.messageIndex].id)"
             @stop="handleStop"
           />
         </template>

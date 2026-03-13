@@ -4,18 +4,24 @@ import { Icon } from "@iconify/vue"
 import AvatarCircle from "@/components/personality/AvatarCircle.vue"
 import MarkdownRenderer from "@/components/chat/MarkdownRenderer.vue"
 import MentionChip from "@/components/chat/MentionChip.vue"
+import ToolCallIndicator from "@/components/chat/ToolCallIndicator.vue"
+import UrlPreviewCard from "@/components/chat/UrlPreviewCard.vue"
 import { useMention, type MentionSegment } from "@/composables/useMention"
 import { usePersonalityStore } from "@/stores/personalities"
-import type { Message, Personality } from "@/types/models"
+import type { Message, Personality, ToolCallEvent, UrlPreview } from "@/types/models"
 
 const props = withDefaults(defineProps<{
   message: Message
   personality: Personality | null
   isStreaming?: boolean
   isError?: boolean
+  urlPreviews?: UrlPreview[]
+  toolCalls?: ToolCallEvent[]
 }>(), {
   isStreaming: false,
   isError: false,
+  urlPreviews: undefined,
+  toolCalls: undefined,
 })
 
 const emit = defineEmits<{
@@ -114,6 +120,9 @@ function chipColor(personalityId?: string): string {
         <span class="text-xs text-muted-foreground">{{ formattedTime }}</span>
       </div>
 
+      <!-- Tool call indicators (above assistant message content) -->
+      <ToolCallIndicator v-if="isAssistant && toolCalls && toolCalls.length > 0" :tool-calls="toolCalls" />
+
       <!-- Message body -->
       <div class="text-sm" :class="isError ? 'text-red-400' : 'text-foreground'">
         <div v-if="isError" class="flex items-start gap-2">
@@ -135,6 +144,9 @@ function chipColor(personalityId?: string): string {
           :streaming="isStreaming"
         />
       </div>
+
+      <!-- URL preview card (below user messages) -->
+      <UrlPreviewCard v-if="isUser && urlPreviews && urlPreviews.length > 0" :previews="urlPreviews" />
 
       <!-- Retry button for error messages -->
       <button
