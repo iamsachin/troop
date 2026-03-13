@@ -234,6 +234,50 @@ async def init_db() -> None:
             ON personality_activity_log(conversation_id, personality_id, created_at)
             """
         )
+        # Phase 5 schema: knowledge attachments and MCP servers
+        await db.execute(
+            """
+            CREATE TABLE IF NOT EXISTS knowledge_attachments (
+                id TEXT PRIMARY KEY,
+                personality_id TEXT NOT NULL REFERENCES personalities(id) ON DELETE CASCADE,
+                type TEXT NOT NULL CHECK(type IN ('file', 'url', 'text')),
+                name TEXT NOT NULL,
+                source_url TEXT,
+                content TEXT NOT NULL,
+                content_size INTEGER NOT NULL DEFAULT 0,
+                last_fetched_at TEXT,
+                created_at TEXT NOT NULL DEFAULT (datetime('now')),
+                updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+            )
+            """
+        )
+        await db.execute(
+            """
+            CREATE INDEX IF NOT EXISTS idx_knowledge_personality
+            ON knowledge_attachments(personality_id)
+            """
+        )
+        await db.execute(
+            """
+            CREATE TABLE IF NOT EXISTS mcp_servers (
+                id TEXT PRIMARY KEY,
+                personality_id TEXT NOT NULL REFERENCES personalities(id) ON DELETE CASCADE,
+                name TEXT NOT NULL,
+                command TEXT NOT NULL,
+                args TEXT NOT NULL DEFAULT '[]',
+                env TEXT NOT NULL DEFAULT '{}',
+                enabled INTEGER NOT NULL DEFAULT 1,
+                created_at TEXT NOT NULL DEFAULT (datetime('now')),
+                updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+            )
+            """
+        )
+        await db.execute(
+            """
+            CREATE INDEX IF NOT EXISTS idx_mcp_personality
+            ON mcp_servers(personality_id)
+            """
+        )
         await db.commit()
     finally:
         await db.close()

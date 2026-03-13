@@ -18,6 +18,7 @@ from api.personalities import router as personalities_router
 from api.projects import router as projects_router
 from api.chat import router as chat_router
 from api.orchestrate import router as orchestrate_router
+from api.knowledge import router as knowledge_router
 from api.conversations import router as conversations_router
 from api.refine import router as refine_router
 from api.settings import router as settings_router
@@ -60,6 +61,7 @@ app.include_router(orchestrate_router, prefix="/api/chat")
 app.include_router(conversations_router, prefix="/api/conversations")
 app.include_router(settings_router, prefix="/api/settings")
 app.include_router(app_state_router, prefix="/api/app-state")
+app.include_router(knowledge_router, prefix="/api/knowledge")
 
 
 @app.post("/shutdown")

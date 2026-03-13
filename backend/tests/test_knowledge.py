@@ -64,7 +64,7 @@ async def test_create_text_attachment(client):
     """POST /api/knowledge/{personality_id} with type=text creates attachment."""
     # Create a personality first
     personality = await client.post(
-        "/api/personalities",
+        "/api/personalities/",
         json={
             "name": "TestBot",
             "provider": "openai",
@@ -89,9 +89,10 @@ async def test_create_text_attachment(client):
 async def test_create_url_attachment(client):
     """POST /api/knowledge/{personality_id} with type=url stores extracted content."""
     personality = await client.post(
-        "/api/personalities",
+        "/api/personalities/",
         json={"name": "UrlBot", "provider": "openai", "model": "gpt-4o"},
     )
+    assert personality.status_code == 201
     pid = personality.json()["id"]
 
     with patch(
@@ -120,7 +121,7 @@ async def test_create_url_attachment(client):
 async def test_list_attachments(client):
     """GET /api/knowledge/{personality_id} returns list."""
     personality = await client.post(
-        "/api/personalities",
+        "/api/personalities/",
         json={"name": "ListBot", "provider": "openai", "model": "gpt-4o"},
     )
     pid = personality.json()["id"]
@@ -144,7 +145,7 @@ async def test_list_attachments(client):
 async def test_delete_attachment(client):
     """DELETE /api/knowledge/{attachment_id} removes attachment."""
     personality = await client.post(
-        "/api/personalities",
+        "/api/personalities/",
         json={"name": "DelBot", "provider": "openai", "model": "gpt-4o"},
     )
     pid = personality.json()["id"]
@@ -168,7 +169,7 @@ async def test_delete_attachment(client):
 async def test_refresh_url_attachment(client):
     """POST /api/knowledge/{attachment_id}/refresh re-crawls URL attachment."""
     personality = await client.post(
-        "/api/personalities",
+        "/api/personalities/",
         json={"name": "RefreshBot", "provider": "openai", "model": "gpt-4o"},
     )
     pid = personality.json()["id"]
@@ -210,7 +211,7 @@ async def test_refresh_url_attachment(client):
 async def test_personality_delete_cascades(client):
     """Personality deletion cascades to delete its knowledge attachments."""
     personality = await client.post(
-        "/api/personalities",
+        "/api/personalities/",
         json={"name": "CascadeBot", "provider": "openai", "model": "gpt-4o"},
     )
     pid = personality.json()["id"]
@@ -233,7 +234,7 @@ async def test_personality_delete_cascades(client):
 async def test_attachment_count_limit(client):
     """Max 10 attachments per personality returns 400 on exceed."""
     personality = await client.post(
-        "/api/personalities",
+        "/api/personalities/",
         json={"name": "LimitBot", "provider": "openai", "model": "gpt-4o"},
     )
     pid = personality.json()["id"]
@@ -257,7 +258,7 @@ async def test_attachment_count_limit(client):
 async def test_content_size_limit(client):
     """Total content size limited to 100K chars per personality returns 400 on exceed."""
     personality = await client.post(
-        "/api/personalities",
+        "/api/personalities/",
         json={"name": "SizeBot", "provider": "openai", "model": "gpt-4o"},
     )
     pid = personality.json()["id"]
