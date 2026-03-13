@@ -2,6 +2,7 @@
 
 import asyncio
 import json
+import re
 import uuid
 from datetime import datetime, timezone
 from typing import AsyncGenerator
@@ -13,6 +14,7 @@ from pydantic import BaseModel
 
 from api.chat import HistoryMessage, ChatStreamRequest, _sse_event
 from db.database import get_db
+from services.crawl import crawl_url
 from services.relevance import check_relevance
 
 router = APIRouter()
@@ -110,6 +112,87 @@ async def _log_activity(
         await db.commit()
     finally:
         await db.close()
+
+
+# ---------------------------------------------------------------------------
+# Knowledge injection and URL preprocessing
+# ---------------------------------------------------------------------------
+
+URL_PATTERN = re.compile(r'https?://[^\s<>"{}|\\^`\[\]]+')
+MAX_URLS = 3
+MAX_URL_CONTENT_CHARS = 5000
+
+
+def build_system_prompt(
+    base_prompt: str, knowledge_items: list[dict], max_chars: int = 100000
+) -> tuple[str, bool]:
+    """Assemble system prompt by appending knowledge items.
+
+    Each item is wrapped in section headers. If total length exceeds max_chars,
+    items are truncated from the end (newest added last, truncated first).
+
+    Returns:
+        (enriched_prompt, truncated) where truncated is True if items were cut.
+    """
+    if not knowledge_items:
+        return (base_prompt, False)
+
+    sections = []
+    for item in knowledge_items:
+        section = f"\n\n--- KNOWLEDGE: {item['name']} ---\n{item['content']}\n--- END KNOWLEDGE ---"
+        sections.append(section)
+
+    # Build full prompt and check length
+    full = base_prompt + "".join(sections)
+    if len(full) <= max_chars:
+        return (full, False)
+
+    # Truncate from the end until within limit
+    truncated_prompt = base_prompt
+    for section in sections:
+        candidate = truncated_prompt + section
+        if len(candidate) > max_chars:
+            return (truncated_prompt, True)
+        truncated_prompt = candidate
+
+    return (truncated_prompt, True)
+
+
+async def preprocess_urls(message: str) -> tuple[str, list[dict]]:
+    """Detect URLs in message, crawl them, and append content.
+
+    Returns:
+        (enriched_message, previews) where previews is list of
+        {url, title, preview, error?} dicts.
+    """
+    urls = URL_PATTERN.findall(message)
+    if not urls:
+        return (message, [])
+
+    urls = urls[:MAX_URLS]
+    enriched = message
+    previews = []
+
+    for url in urls:
+        try:
+            result = await crawl_url(url)
+            content = result["content"][:MAX_URL_CONTENT_CHARS]
+            title = result.get("title", "")
+            enriched += f"\n\n--- Fetched from {url} ---\n{content}\n--- END ---"
+            previews.append({
+                "url": url,
+                "title": title,
+                "preview": content[:200],
+            })
+        except Exception:
+            previews.append({
+                "url": url,
+                "title": "",
+                "preview": "",
+                "error": True,
+            })
+
+    return (enriched, previews)
 
 
 # ---------------------------------------------------------------------------
@@ -252,6 +335,16 @@ async def orchestrate_stream(request: OrchestrateRequest) -> AsyncGenerator[str,
         yield _sse_event({"type": "all_done"})
         return
 
+    # Phase 1b: URL preprocessing
+    enriched_message = request.message_content
+    url_previews: list[dict] = []
+    try:
+        enriched_message, url_previews = await preprocess_urls(request.message_content)
+        if url_previews:
+            yield _sse_event({"type": "url_previews", "previews": url_previews})
+    except Exception:
+        pass  # URL preprocessing failure should not block
+
     # Phase 2: Relevance checks in parallel
     rel_model = request.relevance_model or "gpt-4o-mini"
     rel_provider = request.relevance_provider or "openai"
@@ -262,7 +355,7 @@ async def orchestrate_stream(request: OrchestrateRequest) -> AsyncGenerator[str,
             return (p, True)
         result = await check_relevance(
             personality={"name": p.name, "system_prompt_raw": p.system_prompt_raw},
-            message=request.message_content,
+            message=enriched_message,
             api_key=rel_api_key,
             provider=rel_provider,
             model=rel_model,
@@ -295,9 +388,30 @@ async def orchestrate_stream(request: OrchestrateRequest) -> AsyncGenerator[str,
         try:
             api_key = request.api_keys.get(p.provider, "")
             system_prompt = p.system_prompt_refined or p.system_prompt_raw or ""
+
+            # Load knowledge attachments for this personality
+            try:
+                kb_db = await get_db()
+                try:
+                    cursor = await kb_db.execute(
+                        "SELECT name, content FROM knowledge_attachments WHERE personality_id = ? ORDER BY created_at",
+                        (p.id,),
+                    )
+                    knowledge_rows = await cursor.fetchall()
+                    knowledge_items = [{"name": row[0], "content": row[1]} for row in knowledge_rows]
+                finally:
+                    await kb_db.close()
+
+                if knowledge_items:
+                    system_prompt, was_truncated = build_system_prompt(system_prompt, knowledge_items)
+                    if was_truncated:
+                        await queue.put({"type": "knowledge_truncated", "personality_id": p.id})
+            except Exception:
+                pass  # Knowledge loading failure should not block streaming
+
             chat_req = ChatStreamRequest(
                 conversation_id=conv_id,
-                message_content=request.message_content,
+                message_content=enriched_message,
                 personality_id=p.id,
                 provider=p.provider,
                 model=p.model,
