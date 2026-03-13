@@ -68,12 +68,16 @@ export interface ActivityLogEntry {
 
 /** SSE event from /api/chat/orchestrate */
 export interface OrchestrateEvent {
-  type: "relevance_result" | "stream_start" | "delta" | "done" | "error" | "limit_reached" | "all_done"
+  type: "relevance_result" | "stream_start" | "delta" | "done" | "error" | "limit_reached" | "all_done" | "url_previews" | "tool_use" | "tool_result" | "knowledge_truncated"
   personality_id?: string
   relevant?: boolean
   text?: string
   message?: string
   usage?: { prompt_tokens?: number; completion_tokens?: number; total_tokens?: number }
+  previews?: UrlPreview[]
+  tool_name?: string
+  tool_input?: Record<string, unknown>
+  result_preview?: string
 }
 
 /** 10-color palette for personality avatars -- good contrast with white text. */
@@ -89,6 +93,47 @@ export const AVATAR_COLORS = [
   "#ec4899", // pink
   "#64748b", // slate
 ] as const
+
+// --- Knowledge and MCP types ---
+
+export interface KnowledgeAttachment {
+  id: string
+  personality_id: string
+  type: "file" | "url" | "text"
+  name: string
+  source_url: string | null
+  content: string
+  content_size: number
+  last_fetched_at: string | null
+  created_at: string
+  updated_at: string
+}
+
+export interface McpServer {
+  id: string
+  personality_id: string
+  name: string
+  command: string
+  args: string[]
+  env: Record<string, string>
+  enabled: boolean
+  created_at: string
+  updated_at: string
+}
+
+export interface ToolCallEvent {
+  tool_name: string
+  tool_input: Record<string, unknown>
+  result_preview?: string
+  status: "calling" | "done" | "error"
+}
+
+export interface UrlPreview {
+  url: string
+  title: string
+  preview: string
+  error?: boolean
+}
 
 /** Talkativeness levels: 0=Quiet, 1=Balanced, 2=Chatty */
 export const TALKATIVENESS_LEVELS = [

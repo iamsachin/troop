@@ -22,6 +22,9 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import KnowledgeTab from "@/components/personality/KnowledgeTab.vue"
+import McpTab from "@/components/personality/McpTab.vue"
 import { usePersonalityStore } from "@/stores/personalities"
 import { useModelList } from "@/composables/useModelList"
 import { getKey, type Provider } from "@/composables/useApiKeys"
@@ -190,8 +193,111 @@ async function handleSave() {
         </DialogDescription>
       </DialogHeader>
 
-      <div class="space-y-5 py-2">
-        <!-- Avatar color picker -->
+      <!-- Tabbed layout for editing; plain form for creating -->
+      <Tabs v-if="isEdit && editingPersonality" default-value="general" class="py-2">
+        <TabsList class="grid w-full grid-cols-3">
+          <TabsTrigger value="general">General</TabsTrigger>
+          <TabsTrigger value="knowledge">Knowledge</TabsTrigger>
+          <TabsTrigger value="mcp">MCP</TabsTrigger>
+        </TabsList>
+
+        <TabsContent value="general" class="space-y-5 pt-2">
+          <!-- General form fields (shared with create mode below) -->
+          <!-- Avatar color picker -->
+          <div class="space-y-2">
+            <Label>Avatar Color</Label>
+            <div class="flex flex-wrap gap-2">
+              <button
+                v-for="color in AVATAR_COLORS"
+                :key="color"
+                class="h-8 w-8 rounded-full transition-all"
+                :class="avatarColor === color ? 'ring-2 ring-primary ring-offset-2 ring-offset-background scale-110' : 'hover:scale-105'"
+                :style="{ backgroundColor: color }"
+                @click="avatarColor = color"
+              />
+            </div>
+          </div>
+          <div class="space-y-2">
+            <Label for="personality-name">Name</Label>
+            <Input id="personality-name" v-model="name" placeholder="e.g. Code Reviewer" />
+          </div>
+          <div class="space-y-2">
+            <Label>Provider</Label>
+            <Select v-model="provider">
+              <SelectTrigger><SelectValue placeholder="Select provider" /></SelectTrigger>
+              <SelectContent>
+                <SelectItem v-for="p in availableProviders" :key="p" :value="p">
+                  {{ p === "openai" ? "OpenAI" : "Anthropic" }}
+                </SelectItem>
+              </SelectContent>
+            </Select>
+            <p v-if="availableProviders.length === 0" class="text-xs text-muted-foreground">No API keys configured. Add keys in Settings.</p>
+          </div>
+          <div class="space-y-2">
+            <Label>Model</Label>
+            <Select v-model="model" :disabled="!provider">
+              <SelectTrigger><SelectValue placeholder="Select model" /></SelectTrigger>
+              <SelectContent>
+                <SelectItem v-for="m in availableModels" :key="m.model" :value="m.model">{{ m.label }}</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          <div class="space-y-3">
+            <Label>Talkativeness</Label>
+            <Slider v-model="talkativeness" :min="0" :max="1" :step="0.01" />
+            <div class="flex justify-between text-xs text-muted-foreground px-0.5">
+              <span v-for="level in TALKATIVENESS_LEVELS" :key="level.value">{{ level.label }}</span>
+            </div>
+          </div>
+          <div class="space-y-3">
+            <Label>Sensitivity</Label>
+            <Slider v-model="sensitivity" :min="0" :max="1" :step="0.01" />
+            <p class="text-xs text-muted-foreground">How easily this personality engages with messages (low = only very relevant, high = responds to most)</p>
+          </div>
+          <div class="space-y-3">
+            <Label>Limits</Label>
+            <div class="grid grid-cols-2 gap-3">
+              <div class="space-y-1.5">
+                <Label class="text-xs text-muted-foreground">Token limit per conversation</Label>
+                <Input v-model="tokenLimit" type="number" placeholder="Unlimited" min="0" />
+              </div>
+              <div class="space-y-1.5">
+                <Label class="text-xs text-muted-foreground">Message limit per conversation</Label>
+                <Input v-model="messageLimit" type="number" placeholder="Unlimited" min="0" />
+              </div>
+            </div>
+          </div>
+          <div class="space-y-2">
+            <div class="flex items-center justify-between">
+              <Label for="raw-prompt">System Prompt</Label>
+              <span class="text-xs text-muted-foreground">{{ rawPrompt.length }} chars</span>
+            </div>
+            <Textarea id="raw-prompt" v-model="rawPrompt" placeholder="Describe what this personality should do..." :rows="4" />
+            <Button variant="outline" size="sm" :disabled="!canRefine || refining" @click="handleRefine">
+              <Icon :icon="refining ? 'lucide:loader-2' : 'lucide:sparkles'" class="mr-1.5 h-3.5 w-3.5" :class="refining ? 'animate-spin' : ''" />
+              {{ refining ? "Refining..." : "Refine with AI" }}
+            </Button>
+          </div>
+          <div v-if="showRefined" class="space-y-2">
+            <div class="flex items-center justify-between">
+              <Label for="refined-prompt">Refined Prompt</Label>
+              <span class="text-xs text-muted-foreground">{{ refinedPrompt.length }} chars</span>
+            </div>
+            <Textarea id="refined-prompt" v-model="refinedPrompt" placeholder="Refined system prompt will appear here..." :rows="5" />
+          </div>
+        </TabsContent>
+
+        <TabsContent value="knowledge" class="pt-2">
+          <KnowledgeTab :personality-id="editingPersonality!.id" />
+        </TabsContent>
+
+        <TabsContent value="mcp" class="pt-2">
+          <McpTab :personality-id="editingPersonality!.id" />
+        </TabsContent>
+      </Tabs>
+
+      <!-- Create mode: no tabs, just the general form -->
+      <div v-else class="space-y-5 py-2">
         <div class="space-y-2">
           <Label>Avatar Color</Label>
           <div class="flex flex-wrap gap-2">
@@ -205,59 +311,31 @@ async function handleSave() {
             />
           </div>
         </div>
-
-        <!-- Name -->
         <div class="space-y-2">
           <Label for="personality-name">Name</Label>
-          <Input
-            id="personality-name"
-            v-model="name"
-            placeholder="e.g. Code Reviewer"
-          />
+          <Input id="personality-name" v-model="name" placeholder="e.g. Code Reviewer" />
         </div>
-
-        <!-- Provider -->
         <div class="space-y-2">
           <Label>Provider</Label>
           <Select v-model="provider">
-            <SelectTrigger>
-              <SelectValue placeholder="Select provider" />
-            </SelectTrigger>
+            <SelectTrigger><SelectValue placeholder="Select provider" /></SelectTrigger>
             <SelectContent>
-              <SelectItem
-                v-for="p in availableProviders"
-                :key="p"
-                :value="p"
-              >
+              <SelectItem v-for="p in availableProviders" :key="p" :value="p">
                 {{ p === "openai" ? "OpenAI" : "Anthropic" }}
               </SelectItem>
             </SelectContent>
           </Select>
-          <p v-if="availableProviders.length === 0" class="text-xs text-muted-foreground">
-            No API keys configured. Add keys in Settings.
-          </p>
+          <p v-if="availableProviders.length === 0" class="text-xs text-muted-foreground">No API keys configured. Add keys in Settings.</p>
         </div>
-
-        <!-- Model -->
         <div class="space-y-2">
           <Label>Model</Label>
           <Select v-model="model" :disabled="!provider">
-            <SelectTrigger>
-              <SelectValue placeholder="Select model" />
-            </SelectTrigger>
+            <SelectTrigger><SelectValue placeholder="Select model" /></SelectTrigger>
             <SelectContent>
-              <SelectItem
-                v-for="m in availableModels"
-                :key="m.model"
-                :value="m.model"
-              >
-                {{ m.label }}
-              </SelectItem>
+              <SelectItem v-for="m in availableModels" :key="m.model" :value="m.model">{{ m.label }}</SelectItem>
             </SelectContent>
           </Select>
         </div>
-
-        <!-- Talkativeness slider -->
         <div class="space-y-3">
           <Label>Talkativeness</Label>
           <Slider v-model="talkativeness" :min="0" :max="1" :step="0.01" />
@@ -265,80 +343,41 @@ async function handleSave() {
             <span v-for="level in TALKATIVENESS_LEVELS" :key="level.value">{{ level.label }}</span>
           </div>
         </div>
-
-        <!-- Sensitivity slider -->
         <div class="space-y-3">
           <Label>Sensitivity</Label>
           <Slider v-model="sensitivity" :min="0" :max="1" :step="0.01" />
-          <p class="text-xs text-muted-foreground">
-            How easily this personality engages with messages (low = only very relevant, high = responds to most)
-          </p>
+          <p class="text-xs text-muted-foreground">How easily this personality engages with messages (low = only very relevant, high = responds to most)</p>
         </div>
-
-        <!-- Limits -->
         <div class="space-y-3">
           <Label>Limits</Label>
           <div class="grid grid-cols-2 gap-3">
             <div class="space-y-1.5">
               <Label class="text-xs text-muted-foreground">Token limit per conversation</Label>
-              <Input
-                v-model="tokenLimit"
-                type="number"
-                placeholder="Unlimited"
-                min="0"
-              />
+              <Input v-model="tokenLimit" type="number" placeholder="Unlimited" min="0" />
             </div>
             <div class="space-y-1.5">
               <Label class="text-xs text-muted-foreground">Message limit per conversation</Label>
-              <Input
-                v-model="messageLimit"
-                type="number"
-                placeholder="Unlimited"
-                min="0"
-              />
+              <Input v-model="messageLimit" type="number" placeholder="Unlimited" min="0" />
             </div>
           </div>
         </div>
-
-        <!-- Raw system prompt -->
         <div class="space-y-2">
           <div class="flex items-center justify-between">
             <Label for="raw-prompt">System Prompt</Label>
             <span class="text-xs text-muted-foreground">{{ rawPrompt.length }} chars</span>
           </div>
-          <Textarea
-            id="raw-prompt"
-            v-model="rawPrompt"
-            placeholder="Describe what this personality should do..."
-            :rows="4"
-          />
-          <Button
-            variant="outline"
-            size="sm"
-            :disabled="!canRefine || refining"
-            @click="handleRefine"
-          >
-            <Icon
-              :icon="refining ? 'lucide:loader-2' : 'lucide:sparkles'"
-              class="mr-1.5 h-3.5 w-3.5"
-              :class="refining ? 'animate-spin' : ''"
-            />
+          <Textarea id="raw-prompt" v-model="rawPrompt" placeholder="Describe what this personality should do..." :rows="4" />
+          <Button variant="outline" size="sm" :disabled="!canRefine || refining" @click="handleRefine">
+            <Icon :icon="refining ? 'lucide:loader-2' : 'lucide:sparkles'" class="mr-1.5 h-3.5 w-3.5" :class="refining ? 'animate-spin' : ''" />
             {{ refining ? "Refining..." : "Refine with AI" }}
           </Button>
         </div>
-
-        <!-- Refined prompt (visible after refinement or when editing with refined prompt) -->
         <div v-if="showRefined" class="space-y-2">
           <div class="flex items-center justify-between">
             <Label for="refined-prompt">Refined Prompt</Label>
             <span class="text-xs text-muted-foreground">{{ refinedPrompt.length }} chars</span>
           </div>
-          <Textarea
-            id="refined-prompt"
-            v-model="refinedPrompt"
-            placeholder="Refined system prompt will appear here..."
-            :rows="5"
-          />
+          <Textarea id="refined-prompt" v-model="refinedPrompt" placeholder="Refined system prompt will appear here..." :rows="5" />
         </div>
       </div>
 
