@@ -21,7 +21,7 @@ Requirements for initial release. Each maps to roadmap phases.
 - [x] **PERS-02**: User can select AI model (OpenAI/Anthropic) per personality
 - [x] **PERS-03**: User can edit an existing personality's configuration
 - [x] **PERS-04**: User can delete a personality from the library
-- [ ] **PERS-05**: User can attach files and links to a personality for context injection
+- [x] **PERS-05**: User can attach files and links to a personality for context injection
 - [ ] **PERS-06**: User can configure MCP servers per personality for tool access and context
 - [x] **PERS-07**: User can set token/message limits per personality
 - [x] **PERS-08**: Personality goes silent when limit is hit until manually re-enabled or next conversation
@@ -45,7 +45,7 @@ Requirements for initial release. Each maps to roadmap phases.
 - [x] **CHAT-08**: Messages render markdown with syntax-highlighted code blocks and copy button
 - [x] **CHAT-09**: Per-personality error handling — one failed API call does not break the whole chat
 - [ ] **CHAT-10**: User can edit their last message and regenerate personality responses
-- [ ] **CHAT-11**: Chat-level tools (web fetch/crawl) preprocess links/URLs before personalities react to the content
+- [x] **CHAT-11**: Chat-level tools (web fetch/crawl) preprocess links/URLs before personalities react to the content
 
 ### Settings
 
@@ -133,9 +133,9 @@ Which phases cover which requirements. Updated during roadmap creation.
 | PERS-07 | Phase 4 | Complete |
 | PERS-08 | Phase 4 | Complete |
 | PERS-09 | Phase 4 | Complete |
-| PERS-05 | Phase 5 | Pending |
+| PERS-05 | Phase 5 | Complete |
 | PERS-06 | Phase 5 | Pending |
-| CHAT-11 | Phase 5 | Pending |
+| CHAT-11 | Phase 5 | Complete |
 | CHAT-10 | Phase 6 | Pending |
 | UIUX-04 | Phase 6 | Pending |
 | UIUX-05 | Phase 6 | Pending |

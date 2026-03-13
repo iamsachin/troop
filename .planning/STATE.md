@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: executing
-stopped_at: Completed 04-05-PLAN.md
-last_updated: "2026-03-12T19:08:59.453Z"
-last_activity: 2026-03-12 -- Completed Plan 04-04 (@mention system with autocomplete and chip rendering)
+stopped_at: Completed 05-01-PLAN.md
+last_updated: "2026-03-13T15:48:24.406Z"
+last_activity: 2026-03-13 -- Completed Plan 05-01 (knowledge backend foundation)
 progress:
   total_phases: 6
   completed_phases: 4
-  total_plans: 15
-  completed_plans: 15
+  total_plans: 18
+  completed_plans: 16
   percent: 78
 ---
 
@@ -26,9 +26,9 @@ See: .planning/PROJECT.md (updated 2026-03-11)
 ## Current Position
 
 Phase: 5 of 6 (Knowledge and MCP Integration)
-Plan: 0 of 2 in current phase
+Plan: 1 of 2 in current phase
 Status: In Progress
-Last activity: 2026-03-12 -- Completed Plan 04-04 (@mention system with autocomplete and chip rendering)
+Last activity: 2026-03-13 -- Completed Plan 05-01 (knowledge backend foundation)
 
 Progress: [████████░░] 78%
 
@@ -60,6 +60,7 @@ Progress: [████████░░] 78%
 | Phase 04 P02 | 4min | 2 tasks | 5 files |
 | Phase 04 P04 | 8min | 2 tasks | 6 files |
 | Phase 04 P05 | 1min | 1 tasks | 2 files |
+| Phase 05 P01 | 6min | 2 tasks | 8 files |
 
 ## Accumulated Context
 
@@ -116,6 +117,9 @@ Recent decisions affecting current work:
 - 04-04: MentionPopup positioned below textarea (not at caret) to avoid complexity
 - 04-04: @all chip uses indigo primary color to distinguish from personality-specific chips
 - [Phase 04]: Validate conversation exists on GET usage (404 for missing) but skip on DELETE (idempotent by design)
+- [Phase 05]: Crawl4AI uses AsyncHTTPCrawlerStrategy (no Playwright) to avoid browser dependency
+- [Phase 05]: Knowledge injection uses section headers for clear LLM context delineation
+- [Phase 05]: URL preprocessing limited to 3 URLs max, 5000 chars per URL to prevent context bloat
 
 ### Pending Todos
 
@@ -130,6 +134,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-03-12T18:21:36.382Z
-Stopped at: Completed 04-05-PLAN.md
+Last session: 2026-03-13T15:48:24.404Z
+Stopped at: Completed 05-01-PLAN.md
 Resume file: None
