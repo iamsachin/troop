@@ -85,6 +85,26 @@ async def _migrate_talkativeness_to_float(db) -> None:
     await db.commit()
 
 
+async def _migrate_sensitivity_to_relevancy(db) -> None:
+    """Rename sensitivity column to relevancy and invert existing values.
+
+    Old sensitivity: higher = responds more (lower threshold).
+    New relevancy: higher = higher threshold = responds less.
+    Conversion: relevancy = 1.0 - sensitivity.
+    """
+    has_sensitivity = await _column_exists(db, "personalities", "sensitivity")
+    has_relevancy = await _column_exists(db, "personalities", "relevancy")
+
+    if has_sensitivity and not has_relevancy:
+        await db.execute(
+            "ALTER TABLE personalities RENAME COLUMN sensitivity TO relevancy"
+        )
+        await db.execute(
+            "UPDATE personalities SET relevancy = 1.0 - relevancy"
+        )
+        await db.commit()
+
+
 async def init_db() -> None:
     """Create initial tables if they do not exist.
 
@@ -95,6 +115,7 @@ async def init_db() -> None:
     try:
         # Run migrations on existing tables first
         await _migrate_talkativeness_to_float(db)
+        await _migrate_sensitivity_to_relevancy(db)
         await db.execute(
             """
             CREATE TABLE IF NOT EXISTS settings (
@@ -115,7 +136,7 @@ async def init_db() -> None:
                 provider TEXT NOT NULL CHECK(provider IN ('openai', 'anthropic')),
                 model TEXT NOT NULL,
                 talkativeness REAL NOT NULL DEFAULT 0.5 CHECK(talkativeness >= 0.0 AND talkativeness <= 1.0),
-                sensitivity REAL NOT NULL DEFAULT 0.5 CHECK(sensitivity >= 0.0 AND sensitivity <= 1.0),
+                relevancy REAL NOT NULL DEFAULT 0.5 CHECK(relevancy >= 0.0 AND relevancy <= 1.0),
                 token_limit INTEGER DEFAULT NULL,
                 message_limit INTEGER DEFAULT NULL,
                 created_at TEXT NOT NULL DEFAULT (datetime('now')),
@@ -185,9 +206,9 @@ async def init_db() -> None:
         )
         # Phase 4 schema: orchestration columns and tables
         # Add new columns to personalities if they don't exist
-        if not await _column_exists(db, "personalities", "sensitivity"):
+        if not await _column_exists(db, "personalities", "relevancy"):
             await db.execute(
-                "ALTER TABLE personalities ADD COLUMN sensitivity REAL NOT NULL DEFAULT 0.5"
+                "ALTER TABLE personalities ADD COLUMN relevancy REAL NOT NULL DEFAULT 0.5"
             )
         if not await _column_exists(db, "personalities", "token_limit"):
             await db.execute(

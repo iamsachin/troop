@@ -9,7 +9,7 @@ export interface Personality {
   provider: "openai" | "anthropic"
   model: string
   talkativeness: number // 0.0=Quiet, 0.5=Balanced, 1.0=Chatty (continuous)
-  sensitivity: number // 0.0-1.0, controls relevance threshold for multi-agent orchestration
+  relevancy: number // 0.0-1.0, controls relevance threshold (1.0 = strict, 0.0 = loose)
   token_limit: number | null // max tokens per conversation (null = unlimited)
   message_limit: number | null // max messages per conversation (null = unlimited)
   created_at: string
@@ -144,9 +144,20 @@ export interface SearchResult {
   rank: number
 }
 
-/** Talkativeness levels: 0=Quiet, 1=Balanced, 2=Chatty */
+/** Talkativeness levels: 5-point scale */
 export const TALKATIVENESS_LEVELS = [
-  { value: 0, label: "Quiet" },
+  { value: 0, label: "Minimal" },
+  { value: 0.25, label: "Quiet" },
   { value: 0.5, label: "Balanced" },
-  { value: 1, label: "Chatty" },
+  { value: 0.75, label: "Chatty" },
+  { value: 1, label: "Verbose" },
+] as const
+
+/** Relevancy levels: 5-point scale (higher = stricter filtering) */
+export const RELEVANCY_LEVELS = [
+  { value: 0, label: "Any" },
+  { value: 0.25, label: "Low" },
+  { value: 0.5, label: "Medium" },
+  { value: 0.75, label: "High" },
+  { value: 1, label: "Strict" },
 ] as const

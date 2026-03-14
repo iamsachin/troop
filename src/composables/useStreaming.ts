@@ -22,7 +22,7 @@ export interface PersonalityPayload {
   provider: string
   model: string
   system_prompt_raw: string
-  sensitivity: number
+  relevancy: number
   talkativeness: number
   token_limit: number | null
   message_limit: number | null

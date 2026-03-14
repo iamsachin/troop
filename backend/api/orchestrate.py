@@ -36,7 +36,7 @@ class PersonalityPayload(BaseModel):
     provider: str
     model: str
     talkativeness: float = 0.5
-    sensitivity: float = 0.5
+    relevancy: float = 0.5
     token_limit: int | None = None
     message_limit: int | None = None
 
@@ -633,7 +633,7 @@ async def orchestrate_stream(request: OrchestrateRequest) -> AsyncGenerator[str,
             api_key=rel_api_key,
             provider=rel_provider,
             model=rel_model,
-            sensitivity=p.sensitivity,
+            relevancy=p.relevancy,
         )
         return (p, result)
 

@@ -39,12 +39,14 @@ export function useOrchestration(
    * Build a talkativeness-aware tone guide (same logic as ChatPanel single-stream).
    */
   function buildToneGuide(talkativeness: number): string {
-    if (talkativeness <= 0.3) {
+    if (talkativeness <= 0.25) {
       return "\n\nKeep responses very brief -- 1-2 sentences max. Be direct and concise."
-    } else if (talkativeness <= 0.6) {
-      return "\n\nRespond conversationally, like a colleague in a discussion. Keep answers focused -- a short paragraph at most. Avoid long lists or exhaustive explanations. Ask follow-up questions to keep the conversation flowing naturally."
+    } else if (talkativeness <= 0.5) {
+      return "\n\nRespond conversationally, like a colleague in a discussion. Keep answers focused -- a short paragraph at most."
+    } else if (talkativeness <= 0.75) {
+      return "\n\nRespond naturally and conversationally. Give thorough but readable answers."
     } else {
-      return "\n\nRespond naturally and conversationally, like a knowledgeable colleague. Give thorough but readable answers -- use short paragraphs, not giant walls of text. Break up ideas and engage with follow-up thoughts rather than dumping everything at once."
+      return "\n\nRespond naturally and expansively. Provide detailed, comprehensive answers with examples and nuance."
     }
   }
 
@@ -262,7 +264,7 @@ export function useOrchestration(
         provider: p.provider,
         model: p.model,
         system_prompt_raw: basePrompt + toneGuide,
-        sensitivity: p.sensitivity ?? 0.5,
+        relevancy: p.relevancy ?? 0.5,
         talkativeness,
         token_limit: p.token_limit ?? null,
         message_limit: p.message_limit ?? null,

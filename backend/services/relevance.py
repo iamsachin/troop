@@ -36,7 +36,7 @@ async def check_relevance(
     api_key: str,
     provider: str,
     model: str,
-    sensitivity: float,
+    relevancy: float,
 ) -> bool:
     """Check if a message is relevant to a personality's expertise.
 
@@ -46,8 +46,9 @@ async def check_relevance(
         api_key: API key for the provider.
         provider: 'openai' or 'anthropic'.
         model: Model to use for relevance check.
-        sensitivity: 0.0-1.0, maps to threshold as (1.0 - sensitivity).
-            Higher sensitivity = lower threshold = responds more often.
+        relevancy: 0.0-1.0, used directly as the confidence threshold.
+            Higher relevancy = higher threshold = responds less often
+            (only to very relevant messages).
 
     Returns:
         True if the message is relevant (confidence >= threshold).
@@ -59,7 +60,7 @@ async def check_relevance(
         message=message,
     )
 
-    threshold = 1.0 - sensitivity
+    threshold = relevancy
 
     try:
         async with httpx.AsyncClient(timeout=15.0) as client:
