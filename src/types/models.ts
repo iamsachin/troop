@@ -135,6 +135,15 @@ export interface UrlPreview {
   error?: boolean
 }
 
+export interface SearchResult {
+  conversation_id: string
+  message_id: string
+  source_type: "message" | "title"
+  snippet: string
+  conversation_title: string
+  rank: number
+}
+
 /** Talkativeness levels: 0=Quiet, 1=Balanced, 2=Chatty */
 export const TALKATIVENESS_LEVELS = [
   { value: 0, label: "Quiet" },
