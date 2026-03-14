@@ -58,7 +58,7 @@ Requirements for initial release. Each maps to roadmap phases.
 - [x] **UIUX-01**: Split-panel layout — personality cards on left, group chat on right
 - [ ] ~~**UIUX-02**: Personality detail panel in bottom-left showing activity for selected personality~~ — **Deferred**: removed per user preference during Phase 2 review; double-click opens edit modal instead
 - [x] **UIUX-03**: Dark mode support
-- [ ] **UIUX-04**: Keyboard shortcuts for common actions (send, new conversation)
+- [x] **UIUX-04**: Keyboard shortcuts for common actions (send, new conversation)
 - [x] **UIUX-05**: Export conversations as markdown or text
 - [x] **UIUX-06**: Search across conversation history
 
@@ -137,7 +137,7 @@ Which phases cover which requirements. Updated during roadmap creation.
 | PERS-06 | Phase 5 | Complete |
 | CHAT-11 | Phase 5 | Complete |
 | CHAT-10 | Phase 6 | Complete |
-| UIUX-04 | Phase 6 | Pending |
+| UIUX-04 | Phase 6 | Complete |
 | UIUX-05 | Phase 6 | Complete |
 | UIUX-06 | Phase 6 | Complete |
 
