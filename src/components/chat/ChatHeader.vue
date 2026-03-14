@@ -29,6 +29,7 @@ const emit = defineEmits<{
   new: []
   rename: [id: string, title: string]
   delete: [id: string]
+  export: []
 }>()
 
 // Inline rename state
@@ -147,6 +148,14 @@ function executeDelete() {
 
     <!-- Actions -->
     <div class="flex items-center gap-1">
+      <button
+        v-if="currentConversation"
+        class="flex h-7 w-7 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+        title="Export (Cmd+E)"
+        @click="emit('export')"
+      >
+        <Icon icon="lucide:download" class="h-4 w-4" />
+      </button>
       <button
         class="flex h-7 w-7 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
         title="New conversation"

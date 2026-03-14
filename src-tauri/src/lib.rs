@@ -125,6 +125,14 @@ async fn proxy_request(
     }
 }
 
+/// Writes text content to a file path on disk (used by conversation export).
+#[tauri::command]
+async fn write_file(path: String, contents: String) -> Result<String, String> {
+    std::fs::write(&path, contents.as_bytes())
+        .map_err(|e| format!("Failed to write file: {}", e))?;
+    Ok("ok".to_string())
+}
+
 /// Attempts graceful shutdown of the Python backend by calling POST /shutdown,
 /// then kills the child process.
 fn shutdown_backend(state: &Mutex<SidecarState>) {
@@ -155,6 +163,7 @@ pub fn run() {
             start_backend,
             check_backend_health,
             proxy_request,
+            write_file,
         ])
         .on_window_event(|window, event| {
             if let tauri::WindowEvent::Destroyed = event {

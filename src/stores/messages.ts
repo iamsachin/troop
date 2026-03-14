@@ -8,6 +8,12 @@ export const useMessageStore = defineStore("messages", () => {
   const messages = ref<Message[]>([])
   const loading = ref(false)
 
+  /** Set by command palette navigation; consumed by ChatPanel to scroll + highlight. */
+  const scrollToMessageId = ref<string | null>(null)
+
+  /** Incremented by App.vue keyboard shortcut / command palette; watched by ChatPanel to trigger export. */
+  const exportTrigger = ref(0)
+
   /** Multi-stream: maps personalityId -> placeholderId for concurrent streams. */
   const streamingMessageIds = ref<Map<string, string>>(new Map())
 
@@ -206,6 +212,8 @@ export const useMessageStore = defineStore("messages", () => {
   return {
     messages,
     loading,
+    scrollToMessageId,
+    exportTrigger,
     streamingMessageIds,
     streamingMessageId,
     streamingPersonalityIds,

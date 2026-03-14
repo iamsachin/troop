@@ -1,4 +1,4 @@
-import { ref, type Ref } from "vue"
+import { ref, nextTick, type Ref } from "vue"
 
 export function useAutoScroll(
   containerRef: Ref<HTMLElement | null>,
@@ -36,5 +36,17 @@ export function useAutoScroll(
     showJumpButton.value = false
   }
 
-  return { isNearBottom, showJumpButton, scrollToBottom, autoScroll, onScroll }
+  /** Scroll to a specific message by ID and briefly highlight it. */
+  async function scrollToMessage(messageId: string) {
+    await nextTick()
+    const element = document.getElementById("msg-" + messageId)
+    if (!element) return
+    element.scrollIntoView({ behavior: "smooth", block: "center" })
+    element.classList.add("message-highlight")
+    setTimeout(() => {
+      element.classList.remove("message-highlight")
+    }, 2000)
+  }
+
+  return { isNearBottom, showJumpButton, scrollToBottom, autoScroll, onScroll, scrollToMessage }
 }

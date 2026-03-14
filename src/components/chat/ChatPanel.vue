@@ -3,6 +3,7 @@ import { ref, computed, watch, nextTick } from "vue"
 import { Icon } from "@iconify/vue"
 import { toast } from "vue-sonner"
 import { invoke } from "@tauri-apps/api/core"
+import { save } from "@tauri-apps/plugin-dialog"
 import { useConversationStore } from "@/stores/conversations"
 import { useMessageStore } from "@/stores/messages"
 import { usePersonalityStore } from "@/stores/personalities"
@@ -25,7 +26,7 @@ const projectStore = useProjectStore()
 const orchestrationStore = useOrchestrationStore()
 
 const scrollContainerRef = ref<HTMLElement | null>(null)
-const { showJumpButton, scrollToBottom, autoScroll, onScroll } = useAutoScroll(scrollContainerRef)
+const { showJumpButton, scrollToBottom, autoScroll, onScroll, scrollToMessage } = useAutoScroll(scrollContainerRef)
 const { orchestrate, stopAll, isOrchestrating, urlPreviews, toolCalls } = useOrchestration(scrollContainerRef)
 
 // Enabled project personalities (fetched with enabled flag)
@@ -199,6 +200,31 @@ function handleStop() {
   stopAll()
 }
 
+// --- Export conversation as markdown ---
+
+async function handleExport() {
+  const conversationId = conversationStore.currentId
+  if (!conversationId) {
+    toast.error("No conversation to export")
+    return
+  }
+  try {
+    const markdown = await invoke<string>("proxy_request", {
+      path: `api/conversations/${conversationId}/export`,
+    })
+    const title = conversationStore.current?.title ?? "conversation"
+    const filePath = await save({
+      defaultPath: `${title}.md`,
+      filters: [{ name: "Markdown", extensions: ["md"] }],
+    })
+    if (!filePath) return // user cancelled
+    await invoke("write_file", { path: filePath, contents: markdown })
+    toast.success("Conversation exported")
+  } catch (err) {
+    toast.error("Export failed: " + err)
+  }
+}
+
 // --- Edit and regenerate flow ---
 
 async function handleEditAndRegenerate(messageId: string, newContent: string) {
@@ -295,6 +321,27 @@ watch(
 watch(() => projectStore.currentProjectId, () => {
   loadProjectPersonalities()
 }, { immediate: true })
+
+// Watch for export trigger from keyboard shortcut / command palette
+watch(
+  () => messageStore.exportTrigger,
+  (newVal, oldVal) => {
+    if (newVal > oldVal) {
+      handleExport()
+    }
+  },
+)
+
+// Watch for scroll-to-message navigation from command palette
+watch(
+  () => messageStore.scrollToMessageId,
+  async (msgId) => {
+    if (!msgId) return
+    await nextTick()
+    scrollToMessage(msgId)
+    messageStore.scrollToMessageId = null
+  },
+)
 </script>
 
 <template>
@@ -307,6 +354,7 @@ watch(() => projectStore.currentProjectId, () => {
       @new="handleNew"
       @rename="handleRename"
       @delete="handleDelete"
+      @export="handleExport"
     />
 
     <!-- Message area -->
@@ -333,19 +381,24 @@ watch(() => projectStore.currentProjectId, () => {
             v-if="group.type === 'date' && group.date"
             :date="group.date"
           />
-          <ChatMessage
+          <div
             v-else-if="group.type === 'message' && group.messageIndex !== undefined && !(messageStore.messages[group.messageIndex].id.startsWith('streaming-') && !messageStore.messages[group.messageIndex].content)"
-            :message="messageStore.messages[group.messageIndex]"
-            :personality="getPersonalityForMessage(messageStore.messages[group.messageIndex].personality_id)"
-            :is-streaming="isMessageStreaming(messageStore.messages[group.messageIndex])"
-            :is-error="isErrorMessage(messageStore.messages[group.messageIndex])"
-            :url-previews="urlPreviews.get(messageStore.messages[group.messageIndex].id)"
-            :tool-calls="toolCalls.get(messageStore.messages[group.messageIndex].id)"
-            :messages-after-count="getMessagesAfterCount(group.messageIndex)"
-            :is-last-user-message="getIsLastUserMessage(group.messageIndex)"
-            @stop="handleStop"
-            @edit-and-regenerate="handleEditAndRegenerate"
-          />
+            :id="'msg-' + messageStore.messages[group.messageIndex].id"
+            class="transition-colors duration-500"
+          >
+            <ChatMessage
+              :message="messageStore.messages[group.messageIndex]"
+              :personality="getPersonalityForMessage(messageStore.messages[group.messageIndex].personality_id)"
+              :is-streaming="isMessageStreaming(messageStore.messages[group.messageIndex])"
+              :is-error="isErrorMessage(messageStore.messages[group.messageIndex])"
+              :url-previews="urlPreviews.get(messageStore.messages[group.messageIndex].id)"
+              :tool-calls="toolCalls.get(messageStore.messages[group.messageIndex].id)"
+              :messages-after-count="getMessagesAfterCount(group.messageIndex)"
+              :is-last-user-message="getIsLastUserMessage(group.messageIndex)"
+              @stop="handleStop"
+              @edit-and-regenerate="handleEditAndRegenerate"
+            />
+          </div>
         </template>
 
         <!-- Typing indicators (one per streaming personality) -->
@@ -386,3 +439,9 @@ watch(() => projectStore.currentProjectId, () => {
     />
   </div>
 </template>
+
+<style scoped>
+.message-highlight {
+  background-color: hsl(var(--primary) / 0.1);
+}
+</style>
