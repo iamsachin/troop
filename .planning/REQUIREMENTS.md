@@ -44,7 +44,7 @@ Requirements for initial release. Each maps to roadmap phases.
 - [x] **CHAT-07**: Conversation history persists in SQLite across app restarts
 - [x] **CHAT-08**: Messages render markdown with syntax-highlighted code blocks and copy button
 - [x] **CHAT-09**: Per-personality error handling — one failed API call does not break the whole chat
-- [ ] **CHAT-10**: User can edit their last message and regenerate personality responses
+- [x] **CHAT-10**: User can edit their last message and regenerate personality responses
 - [x] **CHAT-11**: Chat-level tools (web fetch/crawl) preprocess links/URLs before personalities react to the content
 
 ### Settings
@@ -59,8 +59,8 @@ Requirements for initial release. Each maps to roadmap phases.
 - [ ] ~~**UIUX-02**: Personality detail panel in bottom-left showing activity for selected personality~~ — **Deferred**: removed per user preference during Phase 2 review; double-click opens edit modal instead
 - [x] **UIUX-03**: Dark mode support
 - [ ] **UIUX-04**: Keyboard shortcuts for common actions (send, new conversation)
-- [ ] **UIUX-05**: Export conversations as markdown or text
-- [ ] **UIUX-06**: Search across conversation history
+- [x] **UIUX-05**: Export conversations as markdown or text
+- [x] **UIUX-06**: Search across conversation history
 
 ## v2 Requirements
 
@@ -136,10 +136,10 @@ Which phases cover which requirements. Updated during roadmap creation.
 | PERS-05 | Phase 5 | Complete |
 | PERS-06 | Phase 5 | Complete |
 | CHAT-11 | Phase 5 | Complete |
-| CHAT-10 | Phase 6 | Pending |
+| CHAT-10 | Phase 6 | Complete |
 | UIUX-04 | Phase 6 | Pending |
-| UIUX-05 | Phase 6 | Pending |
-| UIUX-06 | Phase 6 | Pending |
+| UIUX-05 | Phase 6 | Complete |
+| UIUX-06 | Phase 6 | Complete |
 
 **Coverage:**
 - v1 requirements: 37 total

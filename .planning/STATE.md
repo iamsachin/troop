@@ -2,16 +2,16 @@
 gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
-status: completed
-stopped_at: Completed 05-03-PLAN.md
-last_updated: "2026-03-13T17:20:21.039Z"
-last_activity: 2026-03-13 -- Completed Plan 05-03 (Frontend knowledge, MCP, and chat integration)
+status: in-progress
+stopped_at: Completed 06-01-PLAN.md
+last_updated: "2026-03-14T10:31:54.026Z"
+last_activity: 2026-03-14 -- Completed Plan 06-01 (Backend polish endpoints)
 progress:
   total_phases: 6
   completed_phases: 5
-  total_plans: 18
-  completed_plans: 18
-  percent: 100
+  total_plans: 21
+  completed_plans: 19
+  percent: 90
 ---
 
 # Project State
@@ -21,16 +21,16 @@ progress:
 See: .planning/PROJECT.md (updated 2026-03-11)
 
 **Core value:** Users can create specialized AI personalities and have them collaboratively answer questions in a group conversation, each contributing based on their expertise and relevance.
-**Current focus:** Phase 5: Knowledge and MCP Integration
+**Current focus:** Phase 6: Polish and Distribution
 
 ## Current Position
 
-Phase: 5 of 6 (Knowledge and MCP Integration)
-Plan: 3 of 3 in current phase
-Status: Phase Complete
-Last activity: 2026-03-13 -- Completed Plan 05-03 (Frontend knowledge, MCP, and chat integration)
+Phase: 6 of 6 (Polish and Distribution)
+Plan: 1 of 3 in current phase
+Status: Plan 06-01 Complete
+Last activity: 2026-03-14 -- Completed Plan 06-01 (Backend polish endpoints)
 
-Progress: [██████████] 100%
+Progress: [█████████░] 90%
 
 ## Performance Metrics
 
@@ -63,6 +63,7 @@ Progress: [██████████] 100%
 | Phase 05 P01 | 6min | 2 tasks | 8 files |
 | Phase 05 P02 | 6min | 2 tasks | 6 files |
 | Phase 05 P03 | 5min | 3 tasks | 12 files |
+| Phase 06 P01 | 6min | 1 tasks | 7 files |
 
 ## Accumulated Context
 
@@ -126,6 +127,10 @@ Recent decisions affecting current work:
 - [Phase 05]: Max 5 tool call rounds per message prevents infinite MCP tool loops
 - [Phase 05]: MCP tool executor errors return error string to LLM instead of crashing stream
 - [Phase 05]: Knowledge and MCP tabs only visible when editing existing personality (not during create)
+- 06-01: FTS5 triggers auto-sync search_index on insert/update/delete for both messages and conversations
+- 06-01: conversations_fts_delete uses BEFORE DELETE to clean up before CASCADE removes messages
+- 06-01: Search escapes special chars by wrapping query in double quotes for FTS5 safety
+- 06-01: Export added as separate router (export.py) for clean separation from conversation CRUD
 
 ### Pending Todos
 
@@ -140,6 +145,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-03-13T17:10:08.146Z
-Stopped at: Completed 05-03-PLAN.md
-Resume file: None
+Last session: 2026-03-14T10:31:01Z
+Stopped at: Completed 06-01-PLAN.md
+Resume file: .planning/phases/06-polish-and-distribution/06-01-SUMMARY.md
