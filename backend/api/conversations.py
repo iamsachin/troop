@@ -38,6 +38,10 @@ class MessageCreate(BaseModel):
     personality_id: str | None = None
 
 
+class MessageUpdate(BaseModel):
+    content: str
+
+
 class MessageResponse(BaseModel):
     id: str
     conversation_id: str
@@ -225,5 +229,55 @@ async def create_message(conversation_id: str, data: MessageCreate):
         cursor = await db.execute("SELECT * FROM messages WHERE id = ?", (mid,))
         row = await cursor.fetchone()
         return dict(row)
+    finally:
+        await db.close()
+
+
+@router.patch(
+    "/{conversation_id}/messages/{message_id}", response_model=MessageResponse
+)
+async def update_message(
+    conversation_id: str, message_id: str, data: MessageUpdate
+):
+    """Update a user message's content."""
+    db = await get_db()
+    try:
+        cursor = await db.execute(
+            "SELECT * FROM messages WHERE id = ? AND conversation_id = ?",
+            (message_id, conversation_id),
+        )
+        msg = await cursor.fetchone()
+        if msg is None:
+            raise HTTPException(status_code=404, detail="Message not found")
+        if dict(msg)["role"] != "user":
+            raise HTTPException(
+                status_code=400,
+                detail="Only user messages can be edited",
+            )
+        await db.execute(
+            "UPDATE messages SET content = ? WHERE id = ?",
+            (data.content, message_id),
+        )
+        await db.commit()
+        cursor = await db.execute(
+            "SELECT * FROM messages WHERE id = ?", (message_id,)
+        )
+        row = await cursor.fetchone()
+        return dict(row)
+    finally:
+        await db.close()
+
+
+@router.delete("/{conversation_id}/messages")
+async def delete_messages_after(conversation_id: str, after: str):
+    """Delete all messages in a conversation created after a given timestamp."""
+    db = await get_db()
+    try:
+        cursor = await db.execute(
+            "DELETE FROM messages WHERE conversation_id = ? AND created_at > ?",
+            (conversation_id, after),
+        )
+        await db.commit()
+        return {"status": "deleted", "count": cursor.rowcount}
     finally:
         await db.close()

@@ -123,7 +123,8 @@ async def test_fts_sync_delete(client):
 
     # Delete messages after a very early timestamp to remove all
     await client.delete(
-        f"/api/conversations/{conv_id}/messages?after=2000-01-01T00:00:00"
+        f"/api/conversations/{conv_id}/messages",
+        params={"after": "2000-01-01T00:00:00"},
     )
 
     db = await get_db()

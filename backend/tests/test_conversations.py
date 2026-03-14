@@ -424,7 +424,8 @@ async def test_delete_messages_after(client):
     # Delete after msg1's timestamp (should remove msg2 and msg3)
     after_ts = msg1.json()["created_at"]
     resp = await client.delete(
-        f"/api/conversations/{conv_id}/messages?after={after_ts}"
+        f"/api/conversations/{conv_id}/messages",
+        params={"after": after_ts},
     )
     assert resp.status_code == 200
     data = resp.json()

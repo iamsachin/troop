@@ -278,6 +278,99 @@ async def init_db() -> None:
             ON mcp_servers(personality_id)
             """
         )
+        # Phase 6 schema: FTS5 full-text search index
+        await db.execute(
+            """
+            CREATE VIRTUAL TABLE IF NOT EXISTS search_index USING fts5(
+                content,
+                conversation_id UNINDEXED,
+                message_id UNINDEXED,
+                source_type UNINDEXED
+            )
+            """
+        )
+        # FTS5 triggers for messages
+        await db.execute(
+            """
+            CREATE TRIGGER IF NOT EXISTS messages_fts_insert
+            AFTER INSERT ON messages
+            BEGIN
+                INSERT INTO search_index(content, conversation_id, message_id, source_type)
+                VALUES (NEW.content, NEW.conversation_id, NEW.id, 'message');
+            END
+            """
+        )
+        await db.execute(
+            """
+            CREATE TRIGGER IF NOT EXISTS messages_fts_delete
+            AFTER DELETE ON messages
+            BEGIN
+                DELETE FROM search_index
+                WHERE message_id = OLD.id AND source_type = 'message';
+            END
+            """
+        )
+        await db.execute(
+            """
+            CREATE TRIGGER IF NOT EXISTS messages_fts_update
+            AFTER UPDATE OF content ON messages
+            BEGIN
+                DELETE FROM search_index
+                WHERE message_id = OLD.id AND source_type = 'message';
+                INSERT INTO search_index(content, conversation_id, message_id, source_type)
+                VALUES (NEW.content, NEW.conversation_id, NEW.id, 'message');
+            END
+            """
+        )
+        # FTS5 triggers for conversations (title search)
+        await db.execute(
+            """
+            CREATE TRIGGER IF NOT EXISTS conversations_fts_insert
+            AFTER INSERT ON conversations
+            BEGIN
+                INSERT INTO search_index(content, conversation_id, message_id, source_type)
+                VALUES (NEW.title, NEW.id, '', 'title');
+            END
+            """
+        )
+        await db.execute(
+            """
+            CREATE TRIGGER IF NOT EXISTS conversations_fts_update
+            AFTER UPDATE OF title ON conversations
+            BEGIN
+                DELETE FROM search_index
+                WHERE conversation_id = OLD.id AND source_type = 'title';
+                INSERT INTO search_index(content, conversation_id, message_id, source_type)
+                VALUES (NEW.title, NEW.id, '', 'title');
+            END
+            """
+        )
+        await db.execute(
+            """
+            CREATE TRIGGER IF NOT EXISTS conversations_fts_delete
+            BEFORE DELETE ON conversations
+            BEGIN
+                DELETE FROM search_index
+                WHERE conversation_id = OLD.id;
+            END
+            """
+        )
+        # Backfill existing data into FTS5 index (skip if already populated)
+        cursor = await db.execute("SELECT COUNT(*) FROM search_index")
+        count_row = await cursor.fetchone()
+        if count_row[0] == 0:
+            await db.execute(
+                """
+                INSERT INTO search_index(content, conversation_id, message_id, source_type)
+                SELECT content, conversation_id, id, 'message' FROM messages
+                """
+            )
+            await db.execute(
+                """
+                INSERT INTO search_index(content, conversation_id, message_id, source_type)
+                SELECT title, id, '', 'title' FROM conversations
+                """
+            )
         await db.commit()
     finally:
         await db.close()

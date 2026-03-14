@@ -21,6 +21,8 @@ from api.orchestrate import router as orchestrate_router
 from api.knowledge import router as knowledge_router
 from api.mcp_config import router as mcp_config_router
 from api.conversations import router as conversations_router
+from api.search import router as search_router
+from api.export import router as export_router
 from api.refine import router as refine_router
 from api.settings import router as settings_router
 from db.migrations import init_db
@@ -60,6 +62,8 @@ app.include_router(refine_router, prefix="/api/refine")
 app.include_router(chat_router, prefix="/api/chat")
 app.include_router(orchestrate_router, prefix="/api/chat")
 app.include_router(conversations_router, prefix="/api/conversations")
+app.include_router(search_router, prefix="/api")
+app.include_router(export_router, prefix="/api/conversations")
 app.include_router(settings_router, prefix="/api/settings")
 app.include_router(app_state_router, prefix="/api/app-state")
 app.include_router(knowledge_router, prefix="/api/knowledge")
