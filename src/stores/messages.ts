@@ -152,6 +152,51 @@ export const useMessageStore = defineStore("messages", () => {
     streamingMessageIds.value = new Map()
   }
 
+  /** Update the content of an existing message on the backend and locally. */
+  async function updateMessage(
+    conversationId: string,
+    messageId: string,
+    content: string,
+  ): Promise<Message | null> {
+    try {
+      const response = await invoke<string>("proxy_request", {
+        path: `api/conversations/${conversationId}/messages/${messageId}`,
+        method: "PATCH",
+        body: JSON.stringify({ content }),
+      })
+      const updated = JSON.parse(response) as Message
+      const idx = messages.value.findIndex(m => m.id === messageId)
+      if (idx !== -1) {
+        messages.value[idx] = updated
+      }
+      return updated
+    } catch (err) {
+      toast.error("Failed to update message")
+      console.error("updateMessage error:", err)
+      return null
+    }
+  }
+
+  /** Delete all messages after a given timestamp in a conversation. */
+  async function deleteMessagesAfter(
+    conversationId: string,
+    afterTimestamp: string,
+  ): Promise<void> {
+    try {
+      await invoke<string>("proxy_request", {
+        path: `api/conversations/${conversationId}/messages?after=${afterTimestamp}`,
+        method: "DELETE",
+      })
+      // Remove matching messages from local array
+      messages.value = messages.value.filter(
+        m => m.created_at <= afterTimestamp,
+      )
+    } catch (err) {
+      toast.error("Failed to delete messages")
+      console.error("deleteMessagesAfter error:", err)
+    }
+  }
+
   /** Clear all messages (e.g., when switching conversations). */
   function clear() {
     messages.value = []
@@ -173,6 +218,8 @@ export const useMessageStore = defineStore("messages", () => {
     finalizeMessage,
     getStreamingPlaceholderId,
     removeMessage,
+    updateMessage,
+    deleteMessagesAfter,
     clearStreaming,
     clear,
   }
