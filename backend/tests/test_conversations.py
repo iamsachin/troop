@@ -309,3 +309,130 @@ async def test_get_usage_nonexistent_conversation(client):
     """GET /{conversation_id}/usage returns 404 for non-existent conversation."""
     resp = await client.get("/api/conversations/nonexistent123/usage")
     assert resp.status_code == 404
+
+
+# ---------------------------------------------------------------------------
+# Message mutation endpoint tests (Phase 6)
+# ---------------------------------------------------------------------------
+
+
+async def _create_conv_with_messages(client):
+    """Helper: create project, conversation, and a user + assistant message."""
+    proj = await client.post("/api/projects/", json={"name": "Edit Test"})
+    project_id = proj.json()["id"]
+
+    conv = await client.post(
+        "/api/conversations/", json={"project_id": project_id}
+    )
+    conv_id = conv.json()["id"]
+
+    user_msg = await client.post(
+        f"/api/conversations/{conv_id}/messages",
+        json={"role": "user", "content": "Original content"},
+    )
+    user_msg_id = user_msg.json()["id"]
+
+    # Create a personality for assistant message
+    pers = await client.post(
+        "/api/personalities/",
+        json={
+            "name": "Test Bot",
+            "provider": "openai",
+            "model": "gpt-4o-mini",
+        },
+    )
+    pers_id = pers.json()["id"]
+
+    asst_msg = await client.post(
+        f"/api/conversations/{conv_id}/messages",
+        json={
+            "role": "assistant",
+            "content": "Bot reply",
+            "personality_id": pers_id,
+        },
+    )
+    asst_msg_id = asst_msg.json()["id"]
+
+    return conv_id, user_msg_id, asst_msg_id
+
+
+@pytest.mark.asyncio
+async def test_update_message(client):
+    """PATCH user message returns 200 with updated content."""
+    conv_id, user_msg_id, _ = await _create_conv_with_messages(client)
+
+    resp = await client.patch(
+        f"/api/conversations/{conv_id}/messages/{user_msg_id}",
+        json={"content": "Updated content"},
+    )
+    assert resp.status_code == 200
+    data = resp.json()
+    assert data["content"] == "Updated content"
+    assert data["id"] == user_msg_id
+
+
+@pytest.mark.asyncio
+async def test_update_assistant_message_rejected(client):
+    """PATCH assistant message returns 400."""
+    conv_id, _, asst_msg_id = await _create_conv_with_messages(client)
+
+    resp = await client.patch(
+        f"/api/conversations/{conv_id}/messages/{asst_msg_id}",
+        json={"content": "Should fail"},
+    )
+    assert resp.status_code == 400
+    assert "user messages" in resp.json()["detail"].lower()
+
+
+@pytest.mark.asyncio
+async def test_update_message_not_found(client):
+    """PATCH nonexistent message returns 404."""
+    conv_id, _, _ = await _create_conv_with_messages(client)
+
+    resp = await client.patch(
+        f"/api/conversations/{conv_id}/messages/nonexistent999",
+        json={"content": "Should fail"},
+    )
+    assert resp.status_code == 404
+
+
+@pytest.mark.asyncio
+async def test_delete_messages_after(client):
+    """DELETE removes only messages after timestamp, keeps earlier ones."""
+    proj = await client.post("/api/projects/", json={"name": "Delete Test"})
+    project_id = proj.json()["id"]
+
+    conv = await client.post(
+        "/api/conversations/", json={"project_id": project_id}
+    )
+    conv_id = conv.json()["id"]
+
+    # Create three messages
+    msg1 = await client.post(
+        f"/api/conversations/{conv_id}/messages",
+        json={"role": "user", "content": "First"},
+    )
+    msg2 = await client.post(
+        f"/api/conversations/{conv_id}/messages",
+        json={"role": "assistant", "content": "Second"},
+    )
+    msg3 = await client.post(
+        f"/api/conversations/{conv_id}/messages",
+        json={"role": "user", "content": "Third"},
+    )
+
+    # Delete after msg1's timestamp (should remove msg2 and msg3)
+    after_ts = msg1.json()["created_at"]
+    resp = await client.delete(
+        f"/api/conversations/{conv_id}/messages?after={after_ts}"
+    )
+    assert resp.status_code == 200
+    data = resp.json()
+    assert data["status"] == "deleted"
+    assert data["count"] >= 2  # msg2 and msg3
+
+    # Verify only msg1 remains
+    list_resp = await client.get(f"/api/conversations/{conv_id}/messages")
+    remaining = list_resp.json()
+    assert len(remaining) == 1
+    assert remaining[0]["content"] == "First"

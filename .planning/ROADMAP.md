@@ -17,7 +17,7 @@ Decimal phases appear between their surrounding integers in numeric order.
 - [x] **Phase 3: Single-Agent Streaming Chat** - Working chat with one personality streaming responses in real-time (completed 2026-03-12)
 - [ ] **Phase 4: Multi-Agent Orchestration** - Group chat with relevance-based routing, mentions, toggles, and per-personality monitoring (gap closure in progress)
 - [x] **Phase 5: Knowledge and MCP Integration** - File/link knowledge attachment and MCP tool configuration per personality (completed 2026-03-13)
-- [ ] **Phase 6: Polish and Distribution** - Message editing, conversation export/search, keyboard shortcuts, and production packaging
+- [ ] **Phase 6: Polish and Distribution** - Message editing, conversation export/search, keyboard shortcuts, and command palette
 
 ## Phase Details
 
@@ -106,19 +106,20 @@ Plans:
 - [x] 05-03-PLAN.md -- Frontend: types, Knowledge/MCP tabs in modal, tool-call indicators, URL preview cards
 
 ### Phase 6: Polish and Distribution
-**Goal**: The app is production-ready with power-user features, robust error handling, and clean packaging
+**Goal**: Power-user features including message editing with regeneration, conversation export, full-text search via command palette, and keyboard shortcuts
 **Depends on**: Phase 5
 **Requirements**: CHAT-10, UIUX-04, UIUX-05, UIUX-06
 **Success Criteria** (what must be TRUE):
-  1. User can edit their last message and regenerate personality responses
-  2. User can export conversations as markdown or text files
-  3. User can search across conversation history and find past messages
-  4. Keyboard shortcuts work for common actions (send message, new conversation)
-**Plans**: TBD
+  1. User can edit any user message inline and regenerate personality responses
+  2. User can export conversations as markdown files
+  3. User can search across conversation history and find past messages via Cmd+K command palette
+  4. Keyboard shortcuts work for common actions (Cmd+K, Cmd+N, Cmd+E, Cmd+Shift+Backspace, Escape)
+**Plans**: 3 plans
 
 Plans:
-- [ ] 06-01: TBD
-- [ ] 06-02: TBD
+- [ ] 06-01-PLAN.md -- Backend: message mutation endpoints, FTS5 search migration + endpoint, markdown export endpoint
+- [ ] 06-02-PLAN.md -- Frontend: command palette (Cmd+K), keyboard shortcuts, export flow, search navigation
+- [ ] 06-03-PLAN.md -- Frontend: inline message editing with context menu, confirmation dialog, and regeneration flow
 
 ## Progress
 
@@ -132,4 +133,4 @@ Phases execute in numeric order: 1 -> 2 -> 3 -> 4 -> 5 -> 6
 | 3. Single-Agent Streaming Chat | 3/3 | Complete   | 2026-03-12 |
 | 4. Multi-Agent Orchestration | 4/5 | Gap closure | - |
 | 5. Knowledge and MCP Integration | 3/3 | Complete | 2026-03-13 |
-| 6. Polish and Distribution | 0/2 | Not started | - |
+| 6. Polish and Distribution | 0/3 | Not started | - |
