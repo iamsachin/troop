@@ -13,7 +13,7 @@ import pytest_asyncio
 # ---------------------------------------------------------------------------
 
 
-async def _create_personality(client, name="TestBot", provider="openai", model="gpt-4o", sensitivity=0.5, token_limit=None, message_limit=None):
+async def _create_personality(client, name="TestBot", provider="openai", model="gpt-4o", relevancy=0.5, token_limit=None, message_limit=None):
     """Create a personality and return its data."""
     resp = await client.post(
         "/api/personalities/",
@@ -22,7 +22,7 @@ async def _create_personality(client, name="TestBot", provider="openai", model="
             "provider": provider,
             "model": model,
             "system_prompt_raw": f"You are {name}.",
-            "sensitivity": sensitivity,
+            "relevancy": relevancy,
             "token_limit": token_limit,
             "message_limit": message_limit,
         },
@@ -57,7 +57,7 @@ def _build_orchestrate_request(conv_id, personalities, mentioned_ids=None, messa
                 "provider": p["provider"],
                 "model": p["model"],
                 "talkativeness": p.get("talkativeness", 0.5),
-                "sensitivity": p.get("sensitivity", 0.5),
+                "relevancy": p.get("relevancy", 0.5),
                 "token_limit": p.get("token_limit"),
                 "message_limit": p.get("message_limit"),
             }
@@ -149,7 +149,7 @@ class FakeAsyncClient:
 
 @pytest.mark.asyncio
 async def test_relevance_returns_true_when_above_threshold(client):
-    """check_relevance returns True when confidence >= (1.0 - sensitivity)."""
+    """check_relevance returns True when confidence >= relevancy threshold."""
     from services.relevance import check_relevance
 
     personality = {"name": "Coder", "system_prompt_raw": "You are a coder."}
@@ -165,14 +165,14 @@ async def test_relevance_returns_true_when_above_threshold(client):
             api_key="sk-test",
             provider="openai",
             model="gpt-4o-mini",
-            sensitivity=0.5,  # threshold = 0.5, confidence 0.8 >= 0.5
+            relevancy=0.5,  # threshold = 0.5, confidence 0.8 >= 0.5
         )
     assert result is True
 
 
 @pytest.mark.asyncio
 async def test_relevance_returns_false_when_below_threshold(client):
-    """check_relevance returns False when confidence < (1.0 - sensitivity)."""
+    """check_relevance returns False when confidence < relevancy threshold."""
     from services.relevance import check_relevance
 
     personality = {"name": "Coder", "system_prompt_raw": "You are a coder."}
@@ -188,7 +188,7 @@ async def test_relevance_returns_false_when_below_threshold(client):
             api_key="sk-test",
             provider="openai",
             model="gpt-4o-mini",
-            sensitivity=0.5,  # threshold = 0.5, confidence 0.2 < 0.5
+            relevancy=0.5,  # threshold = 0.5, confidence 0.2 < 0.5
         )
     assert result is False
 
@@ -408,29 +408,29 @@ async def test_settings_crud_relevance_model(client):
 
 
 @pytest.mark.asyncio
-async def test_personality_create_with_sensitivity_and_limits(client):
-    """Personality create accepts sensitivity, token_limit, message_limit."""
+async def test_personality_create_with_relevancy_and_limits(client):
+    """Personality create accepts relevancy, token_limit, message_limit."""
     resp = await client.post(
         "/api/personalities/",
         json={
             "name": "LimitedBot",
             "provider": "openai",
             "model": "gpt-4o",
-            "sensitivity": 0.8,
+            "relevancy": 0.8,
             "token_limit": 5000,
             "message_limit": 20,
         },
     )
     assert resp.status_code == 201
     data = resp.json()
-    assert data["sensitivity"] == 0.8
+    assert data["relevancy"] == 0.8
     assert data["token_limit"] == 5000
     assert data["message_limit"] == 20
 
 
 @pytest.mark.asyncio
-async def test_personality_update_sensitivity_and_limits(client):
-    """Personality update accepts sensitivity, token_limit, message_limit."""
+async def test_personality_update_relevancy_and_limits(client):
+    """Personality update accepts relevancy, token_limit, message_limit."""
     create_resp = await client.post(
         "/api/personalities/",
         json={"name": "UpdateBot", "provider": "openai", "model": "gpt-4o"},
@@ -439,11 +439,11 @@ async def test_personality_update_sensitivity_and_limits(client):
 
     resp = await client.put(
         f"/api/personalities/{pid}",
-        json={"sensitivity": 0.9, "token_limit": 10000, "message_limit": 50},
+        json={"relevancy": 0.9, "token_limit": 10000, "message_limit": 50},
     )
     assert resp.status_code == 200
     data = resp.json()
-    assert data["sensitivity"] == 0.9
+    assert data["relevancy"] == 0.9
     assert data["token_limit"] == 10000
     assert data["message_limit"] == 50
 
@@ -481,8 +481,8 @@ def _make_irrelevant_client():
 async def test_relevance_all_skip(client):
     """When no personality finds message relevant, only relevance_result events + all_done."""
     proj_id, conv_id = await _create_project_and_conversation(client)
-    p1 = await _create_personality(client, name="Bot1", sensitivity=0.0)
-    p2 = await _create_personality(client, name="Bot2", sensitivity=0.0)
+    p1 = await _create_personality(client, name="Bot1", relevancy=0.0)
+    p2 = await _create_personality(client, name="Bot2", relevancy=0.0)
 
     request = _build_orchestrate_request(conv_id, [p1, p2])
 
@@ -776,37 +776,37 @@ async def test_relevance_check_fail_open(client):
             api_key="sk-test",
             provider="openai",
             model="gpt-4o-mini",
-            sensitivity=0.5,
+            relevancy=0.5,
         )
     # Fail open: should be True
     assert result is True
 
 
 @pytest.mark.asyncio
-async def test_default_sensitivity(client):
-    """Create personality without sensitivity, verify default 0.5."""
+async def test_default_relevancy(client):
+    """Create personality without relevancy, verify default 0.5."""
     resp = await client.post(
         "/api/personalities/",
         json={"name": "DefaultSens", "provider": "openai", "model": "gpt-4o"},
     )
     assert resp.status_code == 201
-    assert resp.json()["sensitivity"] == 0.5
+    assert resp.json()["relevancy"] == 0.5
 
 
 @pytest.mark.asyncio
-async def test_create_with_sensitivity(client):
-    """Create personality with sensitivity=0.8, verify stored."""
+async def test_create_with_relevancy(client):
+    """Create personality with relevancy=0.8, verify stored."""
     resp = await client.post(
         "/api/personalities/",
         json={
             "name": "HighSens",
             "provider": "openai",
             "model": "gpt-4o",
-            "sensitivity": 0.8,
+            "relevancy": 0.8,
         },
     )
     assert resp.status_code == 201
-    assert resp.json()["sensitivity"] == 0.8
+    assert resp.json()["relevancy"] == 0.8
 
 
 @pytest.mark.asyncio

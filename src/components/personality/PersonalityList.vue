@@ -90,7 +90,7 @@ async function handleDuplicate(personality: Personality) {
     provider: personality.provider,
     model: personality.model,
     talkativeness: personality.talkativeness,
-    sensitivity: personality.sensitivity,
+    relevancy: personality.relevancy,
     token_limit: personality.token_limit,
     message_limit: personality.message_limit,
   })

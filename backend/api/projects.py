@@ -53,7 +53,7 @@ class ProjectPersonalityResponse(BaseModel):
     provider: str
     model: str
     talkativeness: float
-    sensitivity: float
+    relevancy: float
     token_limit: int | None
     message_limit: int | None
     created_at: str

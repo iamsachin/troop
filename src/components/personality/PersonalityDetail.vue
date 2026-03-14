@@ -12,7 +12,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog"
 import { usePersonalityStore } from "@/stores/personalities"
-import { TALKATIVENESS_LEVELS } from "@/types/models"
+import { TALKATIVENESS_LEVELS, RELEVANCY_LEVELS } from "@/types/models"
 import type { Personality } from "@/types/models"
 import AvatarCircle from "./AvatarCircle.vue"
 import ModelBadge from "./ModelBadge.vue"
@@ -30,7 +30,21 @@ const selected = computed(() => personalityStore.selected)
 
 const talkativenessLabel = computed(() => {
   if (!selected.value) return ""
-  return TALKATIVENESS_LEVELS.find(l => l.value === selected.value!.talkativeness)?.label ?? "Balanced"
+  // Find closest level for the current value
+  const val = selected.value.talkativeness
+  const closest = TALKATIVENESS_LEVELS.reduce((prev, curr) =>
+    Math.abs(curr.value - val) < Math.abs(prev.value - val) ? curr : prev
+  )
+  return closest.label
+})
+
+const relevancyLabel = computed(() => {
+  if (!selected.value) return ""
+  const val = selected.value.relevancy ?? 0.5
+  const closest = RELEVANCY_LEVELS.reduce((prev, curr) =>
+    Math.abs(curr.value - val) < Math.abs(prev.value - val) ? curr : prev
+  )
+  return closest.label
 })
 
 const promptPreview = computed(() => {
@@ -100,13 +114,29 @@ async function handleDelete() {
         <div class="flex items-center gap-2">
           <div class="flex gap-0.5">
             <div
-              v-for="i in 3"
+              v-for="i in 5"
               :key="i"
               class="h-1.5 w-4 rounded-full"
-              :class="i - 1 <= selected.talkativeness ? 'bg-primary' : 'bg-muted'"
+              :class="(i - 1) * 0.25 <= selected.talkativeness ? 'bg-primary' : 'bg-muted'"
             />
           </div>
           <span class="text-sm">{{ talkativenessLabel }}</span>
+        </div>
+      </div>
+
+      <!-- Relevancy -->
+      <div class="space-y-1">
+        <p class="text-xs font-medium text-muted-foreground uppercase tracking-wider">Relevancy</p>
+        <div class="flex items-center gap-2">
+          <div class="flex gap-0.5">
+            <div
+              v-for="i in 5"
+              :key="i"
+              class="h-1.5 w-4 rounded-full"
+              :class="(i - 1) * 0.25 <= (selected.relevancy ?? 0.5) ? 'bg-primary' : 'bg-muted'"
+            />
+          </div>
+          <span class="text-sm">{{ relevancyLabel }}</span>
         </div>
       </div>
 

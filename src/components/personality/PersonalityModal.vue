@@ -28,7 +28,7 @@ import McpTab from "@/components/personality/McpTab.vue"
 import { usePersonalityStore } from "@/stores/personalities"
 import { useModelList } from "@/composables/useModelList"
 import { getKey, type Provider } from "@/composables/useApiKeys"
-import { AVATAR_COLORS, TALKATIVENESS_LEVELS } from "@/types/models"
+import { AVATAR_COLORS, TALKATIVENESS_LEVELS, RELEVANCY_LEVELS } from "@/types/models"
 import type { Personality } from "@/types/models"
 
 const props = defineProps<{
@@ -50,7 +50,7 @@ const avatarColor = ref(AVATAR_COLORS[6]) // indigo default
 const provider = ref<Provider | "">("")
 const model = ref("")
 const talkativeness = ref([0.5]) // Slider expects array, 0-1 continuous
-const sensitivity = ref([0.5]) // 0-1 continuous
+const relevancy = ref([0.5]) // 0-1 continuous
 const tokenLimit = ref<string>("") // empty = unlimited
 const messageLimit = ref<string>("") // empty = unlimited
 const rawPrompt = ref("")
@@ -93,7 +93,7 @@ function fillFromPersonality(p: Personality) {
   provider.value = p.provider
   model.value = p.model
   talkativeness.value = [p.talkativeness]
-  sensitivity.value = [p.sensitivity ?? 0.5]
+  relevancy.value = [p.relevancy ?? 0.5]
   tokenLimit.value = p.token_limit != null ? String(p.token_limit) : ""
   messageLimit.value = p.message_limit != null ? String(p.message_limit) : ""
   rawPrompt.value = p.system_prompt_raw
@@ -107,7 +107,7 @@ function resetForm() {
   provider.value = ""
   model.value = ""
   talkativeness.value = [0.5]
-  sensitivity.value = [0.5]
+  relevancy.value = [0.5]
   tokenLimit.value = ""
   messageLimit.value = ""
   rawPrompt.value = ""
@@ -161,7 +161,7 @@ async function handleSave() {
       provider: provider.value as "openai" | "anthropic",
       model: model.value,
       talkativeness: talkativeness.value[0],
-      sensitivity: sensitivity.value[0],
+      relevancy: relevancy.value[0],
       token_limit: tokenLimit.value ? parseInt(tokenLimit.value, 10) : null,
       message_limit: messageLimit.value ? parseInt(messageLimit.value, 10) : null,
     }
@@ -244,15 +244,17 @@ async function handleSave() {
           </div>
           <div class="space-y-3">
             <Label>Talkativeness</Label>
-            <Slider v-model="talkativeness" :min="0" :max="1" :step="0.01" />
+            <Slider v-model="talkativeness" :min="0" :max="1" :step="0.25" />
             <div class="flex justify-between text-xs text-muted-foreground px-0.5">
               <span v-for="level in TALKATIVENESS_LEVELS" :key="level.value">{{ level.label }}</span>
             </div>
           </div>
           <div class="space-y-3">
-            <Label>Sensitivity</Label>
-            <Slider v-model="sensitivity" :min="0" :max="1" :step="0.01" />
-            <p class="text-xs text-muted-foreground">How easily this personality engages with messages (low = only very relevant, high = responds to most)</p>
+            <Label>Relevancy</Label>
+            <Slider v-model="relevancy" :min="0" :max="1" :step="0.25" />
+            <div class="flex justify-between text-xs text-muted-foreground px-0.5">
+              <span v-for="level in RELEVANCY_LEVELS" :key="level.value">{{ level.label }}</span>
+            </div>
           </div>
           <div class="space-y-3">
             <Label>Limits</Label>
@@ -338,15 +340,17 @@ async function handleSave() {
         </div>
         <div class="space-y-3">
           <Label>Talkativeness</Label>
-          <Slider v-model="talkativeness" :min="0" :max="1" :step="0.01" />
+          <Slider v-model="talkativeness" :min="0" :max="1" :step="0.25" />
           <div class="flex justify-between text-xs text-muted-foreground px-0.5">
             <span v-for="level in TALKATIVENESS_LEVELS" :key="level.value">{{ level.label }}</span>
           </div>
         </div>
         <div class="space-y-3">
-          <Label>Sensitivity</Label>
-          <Slider v-model="sensitivity" :min="0" :max="1" :step="0.01" />
-          <p class="text-xs text-muted-foreground">How easily this personality engages with messages (low = only very relevant, high = responds to most)</p>
+          <Label>Relevancy</Label>
+          <Slider v-model="relevancy" :min="0" :max="1" :step="0.25" />
+          <div class="flex justify-between text-xs text-muted-foreground px-0.5">
+            <span v-for="level in RELEVANCY_LEVELS" :key="level.value">{{ level.label }}</span>
+          </div>
         </div>
         <div class="space-y-3">
           <Label>Limits</Label>
