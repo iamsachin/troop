@@ -201,6 +201,11 @@ export function useOrchestration(
         break
       }
 
+      case "inter_reply_start": {
+        orchestrationStore.setStatus(pid!, "streaming")
+        break
+      }
+
       case "knowledge_truncated": {
         // Could show a toast or inline warning; for now log it
         console.warn(`Knowledge truncated for personality ${pid}`)
@@ -288,6 +293,13 @@ export function useOrchestration(
       if (key) relevanceApiKey = key
     }
 
+    // Load max_inter_replies setting
+    let maxInterReplies = 1
+    try {
+      const resp = await invoke<string>("proxy_request", { path: "api/settings/max_inter_replies" })
+      maxInterReplies = parseInt(JSON.parse(resp).value, 10) || 1
+    } catch { /* not set, use default */ }
+
     const payload: OrchestratePayload = {
       conversation_id: conversationId,
       message_content: messageContent,
@@ -298,6 +310,7 @@ export function useOrchestration(
       relevance_model: relevanceModel,
       relevance_provider: relevanceProvider,
       relevance_api_key: relevanceApiKey,
+      max_inter_replies: maxInterReplies,
     }
 
     await streamOrchestrate(

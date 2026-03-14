@@ -68,8 +68,9 @@ export interface ActivityLogEntry {
 
 /** SSE event from /api/chat/orchestrate */
 export interface OrchestrateEvent {
-  type: "relevance_result" | "stream_start" | "delta" | "done" | "error" | "limit_reached" | "all_done" | "url_previews" | "tool_use" | "tool_result" | "knowledge_truncated"
+  type: "relevance_result" | "stream_start" | "delta" | "done" | "error" | "limit_reached" | "all_done" | "url_previews" | "tool_use" | "tool_result" | "knowledge_truncated" | "inter_reply_start"
   personality_id?: string
+  replying_to_personality_id?: string
   relevant?: boolean
   text?: string
   message?: string

@@ -37,6 +37,15 @@ const effectiveTheme = computed(() => {
 // Combined value: "provider:model"
 const selectedModel = ref("")
 
+// Inter-reply setting
+const interReplyOptions = [
+  { value: "0", label: "Disabled" },
+  { value: "1", label: "1 round" },
+  { value: "2", label: "2 rounds" },
+  { value: "3", label: "3 rounds" },
+]
+const maxInterReplies = ref("1")
+
 const openaiModels = MODELS.openai
 const anthropicModels = MODELS.anthropic
 
@@ -59,6 +68,14 @@ onMounted(async () => {
   if (provider && model) {
     selectedModel.value = `${provider}:${model}`
   }
+
+  // Load max_inter_replies setting
+  try {
+    const irResp = await invoke<string>("proxy_request", {
+      path: "api/settings/max_inter_replies",
+    })
+    maxInterReplies.value = JSON.parse(irResp).value ?? "1"
+  } catch { /* not set, use default */ }
 })
 
 async function handleModelChange(value: string) {
@@ -77,6 +94,21 @@ async function handleModelChange(value: string) {
     })
     const entry = ALL_MODELS.find(m => m.provider === provider && m.model === model)
     toast.success(`Evaluation model set to ${entry?.label ?? model}`)
+  } catch (err) {
+    toast.error(`Failed to save: ${err instanceof Error ? err.message : String(err)}`)
+  }
+}
+
+async function handleInterReplyChange(value: string) {
+  maxInterReplies.value = value
+  try {
+    await invoke("proxy_request", {
+      path: "api/settings/max_inter_replies",
+      method: "PUT",
+      body: JSON.stringify({ value }),
+    })
+    const label = interReplyOptions.find(o => o.value === value)?.label ?? value
+    toast.success(`Inter-replies set to ${label}`)
   } catch (err) {
     toast.error(`Failed to save: ${err instanceof Error ? err.message : String(err)}`)
   }
@@ -154,6 +186,38 @@ async function handleModelChange(value: string) {
                 class="text-xs"
               >
                 {{ m.label }}
+              </SelectItem>
+            </SelectGroup>
+          </SelectContent>
+        </Select>
+      </div>
+    </div>
+
+    <!-- Personality Inter-Replies -->
+    <div class="space-y-4">
+      <div>
+        <h3 class="text-sm font-medium text-foreground">Personality Inter-Replies</h3>
+        <p class="mt-1 text-xs text-muted-foreground">
+          Maximum rounds of replies between personalities after responding to your message.
+          Set to 0 to disable.
+        </p>
+      </div>
+
+      <div class="max-w-xs">
+        <Label for="inter-replies" class="text-xs text-muted-foreground sr-only">Inter-Replies</Label>
+        <Select :model-value="maxInterReplies" @update:model-value="handleInterReplyChange">
+          <SelectTrigger id="inter-replies" class="text-xs">
+            <SelectValue placeholder="1 round (default)" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectGroup>
+              <SelectItem
+                v-for="opt in interReplyOptions"
+                :key="opt.value"
+                :value="opt.value"
+                class="text-xs"
+              >
+                {{ opt.label }}
               </SelectItem>
             </SelectGroup>
           </SelectContent>

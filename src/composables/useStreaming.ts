@@ -38,6 +38,7 @@ export interface OrchestratePayload {
   relevance_model?: string
   relevance_provider?: string
   relevance_api_key?: string
+  max_inter_replies?: number
 }
 
 export function useStreaming() {
