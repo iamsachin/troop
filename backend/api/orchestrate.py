@@ -16,7 +16,7 @@ from api.chat import HistoryMessage, ChatStreamRequest, _sse_event
 from db.database import get_db
 from services.crawl import crawl_url
 from services.mcp_manager import mcp_manager, mcp_tools_to_anthropic, mcp_tools_to_openai
-from services.relevance import check_relevance
+from services.relevance import check_relevance, check_inter_reply_relevance
 
 MAX_TOOL_ROUNDS = 5
 
@@ -51,6 +51,7 @@ class OrchestrateRequest(BaseModel):
     relevance_model: str | None = None
     relevance_provider: str | None = None
     relevance_api_key: str | None = None
+    max_inter_replies: int = 1
 
 
 # ---------------------------------------------------------------------------
@@ -658,6 +659,9 @@ async def orchestrate_stream(request: OrchestrateRequest) -> AsyncGenerator[str,
     # Phase 3: Stream all relevant personalities in parallel
     queue: asyncio.Queue[dict] = asyncio.Queue()
 
+    # Shared dict to collect personality responses for inter-reply evaluation
+    personality_responses: dict[str, str] = {}
+
     async def stream_personality(p: PersonalityPayload) -> None:
         try:
             api_key = request.api_keys.get(p.provider, "")
@@ -753,11 +757,16 @@ async def orchestrate_stream(request: OrchestrateRequest) -> AsyncGenerator[str,
                     gen = _stream_anthropic_with_usage(chat_req)
 
             total_tokens = 0
+            accumulated_text = ""
             async for event in gen:
                 event["personality_id"] = p.id
+                if event["type"] == "delta" and event.get("text"):
+                    accumulated_text += event["text"]
                 if event["type"] == "done":
                     total_tokens = event.get("usage", {}).get("total_tokens", 0)
                 await queue.put(event)
+            # Store accumulated response for inter-reply evaluation
+            personality_responses[p.id] = accumulated_text
 
             # Update usage after stream completes
             await _update_usage(conv_id, p.id, total_tokens, 1)
@@ -779,6 +788,133 @@ async def orchestrate_stream(request: OrchestrateRequest) -> AsyncGenerator[str,
             done_count += 1
             continue
         yield _sse_event(event)
+
+    # Phase 3.5: Inter-reply loop
+    if request.max_inter_replies > 0 and len(relevant) > 1:
+        # Build a name->personality map for quick lookups
+        personality_map: dict[str, PersonalityPayload] = {p.id: p for p in relevant}
+        personality_name_map: dict[str, str] = {p.id: p.name for p in relevant}
+
+        # Track which responses to evaluate (start with Phase 3 responses)
+        current_round_responses: dict[str, str] = dict(personality_responses)
+
+        for inter_round in range(request.max_inter_replies):
+            new_responses: dict[str, str] = {}
+            replied_this_round: set[str] = set()
+
+            # For each response from the previous round, check if any OTHER personality should reply
+            for trigger_pid, trigger_msg in current_round_responses.items():
+                if not trigger_msg:
+                    continue
+                trigger_name = personality_name_map.get(trigger_pid, "Unknown")
+
+                for candidate in relevant:
+                    # Skip self-replies and already-replied-this-round
+                    if candidate.id == trigger_pid or candidate.id in replied_this_round:
+                        continue
+
+                    should_reply = await check_inter_reply_relevance(
+                        personality={"name": candidate.name, "system_prompt_raw": candidate.system_prompt_raw},
+                        trigger_personality_name=trigger_name,
+                        trigger_message=trigger_msg,
+                        original_user_message=enriched_message,
+                        api_key=rel_api_key,
+                        provider=rel_provider,
+                        model=rel_model,
+                    )
+
+                    if not should_reply:
+                        continue
+
+                    replied_this_round.add(candidate.id)
+
+                    # Emit inter_reply_start event
+                    yield _sse_event({
+                        "type": "inter_reply_start",
+                        "personality_id": candidate.id,
+                        "replying_to_personality_id": trigger_pid,
+                    })
+
+                    # Stream the inter-reply using a queue-based approach
+                    inter_queue: asyncio.Queue[dict] = asyncio.Queue()
+
+                    async def stream_inter_reply(
+                        p: PersonalityPayload = candidate,
+                        t_name: str = trigger_name,
+                        t_msg: str = trigger_msg,
+                        q: asyncio.Queue = inter_queue,
+                    ) -> None:
+                        try:
+                            api_key = request.api_keys.get(p.provider, "")
+                            system_prompt = p.system_prompt_refined or p.system_prompt_raw or ""
+                            system_prompt += (
+                                f"\n\nYou are replying to {t_name}'s message in a group conversation. "
+                                "Only reply if you have something meaningful to add. Be concise."
+                            )
+
+                            # Build history with the trigger message as context
+                            inter_history = list(request.history) + [
+                                HistoryMessage(role="assistant", content=f"[{t_name}]: {t_msg}"),
+                            ]
+
+                            chat_req = ChatStreamRequest(
+                                conversation_id=conv_id,
+                                message_content=enriched_message,
+                                personality_id=p.id,
+                                provider=p.provider,
+                                model=p.model,
+                                system_prompt=system_prompt,
+                                api_key=api_key,
+                                history=inter_history,
+                            )
+
+                            # No MCP tools for inter-replies (keep it simple)
+                            if p.provider == "openai":
+                                gen = _stream_openai_with_usage(chat_req)
+                            else:
+                                gen = _stream_anthropic_with_usage(chat_req)
+
+                            total_tokens = 0
+                            accumulated = ""
+                            async for event in gen:
+                                event["personality_id"] = p.id
+                                if event["type"] == "delta" and event.get("text"):
+                                    accumulated += event["text"]
+                                if event["type"] == "done":
+                                    total_tokens = event.get("usage", {}).get("total_tokens", 0)
+                                await q.put(event)
+
+                            # Store for potential next round
+                            new_responses[p.id] = accumulated
+                            personality_responses[p.id] = accumulated
+
+                            # Update usage
+                            await _update_usage(conv_id, p.id, total_tokens, 1)
+                            await _log_activity(conv_id, p.id, "inter_reply_done", json.dumps({"tokens": total_tokens, "replying_to": t_name}))
+
+                        except Exception as exc:
+                            await q.put({"type": "error", "personality_id": p.id, "message": str(exc)})
+
+                        await q.put({"type": "_personality_done", "personality_id": p.id})
+
+                    inter_task = asyncio.create_task(stream_inter_reply())
+
+                    # Drain the inter-reply queue
+                    while True:
+                        event = await inter_queue.get()
+                        if event["type"] == "_personality_done":
+                            break
+                        yield _sse_event(event)
+
+                    # Ensure task cleanup
+                    if not inter_task.done():
+                        inter_task.cancel()
+
+            if not replied_this_round:
+                break  # No inter-replies triggered, stop early
+
+            # Next round evaluates this round's new responses
+            current_round_responses = new_responses
 
     # Phase 4: All done
     yield _sse_event({"type": "all_done"})
