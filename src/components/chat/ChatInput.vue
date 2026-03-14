@@ -27,6 +27,8 @@ const {
   detectMention,
   insertMention,
   insertAllMention,
+  reconstructMentions,
+  clearMentions,
   handlePopupKeydown,
   closePopup,
 } = useMention()
@@ -106,8 +108,11 @@ function handleSelectAll() {
 function send() {
   const text = content.value.trim()
   if (!text || props.disabled) return
-  emit("send", text)
+  // Reconstruct @Name back to @[Name](id) format before sending
+  const textWithMentions = reconstructMentions(text)
+  emit("send", textWithMentions)
   content.value = ""
+  clearMentions()
   closePopup()
   // Reset textarea height
   if (textareaRef.value) {

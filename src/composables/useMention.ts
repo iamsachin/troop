@@ -12,6 +12,8 @@ export function useMention() {
   const query = ref("")
   const mentionStartPos = ref(-1)
   const selectedIndex = ref(0)
+  // Track inserted mentions: maps display text "@Name" position ranges to personality IDs
+  const mentionMap = ref<Map<string, string>>(new Map()) // name -> id
 
   /**
    * Detect whether the user is typing an @mention at the cursor position.
@@ -60,11 +62,14 @@ export function useMention() {
     const start = mentionStartPos.value
     if (start < 0) return { newText: text, newCursorPos: cursorPos }
 
-    const mention = `@[${personality.name}](${personality.id}) `
+    const mention = `@${personality.name} `
     const before = text.slice(0, start)
     const after = text.slice(cursorPos)
     const newText = before + mention + after
     const newCursorPos = before.length + mention.length
+
+    // Track this mention for reconstruction on send
+    mentionMap.value.set(personality.name, personality.id)
 
     closePopup()
     return { newText, newCursorPos }
@@ -80,14 +85,38 @@ export function useMention() {
     const start = mentionStartPos.value
     if (start < 0) return { newText: text, newCursorPos: cursorPos }
 
-    const mention = `@[all](all) `
+    const mention = `@all `
     const before = text.slice(0, start)
     const after = text.slice(cursorPos)
     const newText = before + mention + after
     const newCursorPos = before.length + mention.length
 
+    // Track @all mention
+    mentionMap.value.set("all", "all")
+
     closePopup()
     return { newText, newCursorPos }
+  }
+
+  /**
+   * Reconstruct display text "@Name" back to parseable "@[Name](id)" format before sending.
+   * Uses the mentionMap built during insertMention calls.
+   */
+  function reconstructMentions(text: string): string {
+    let result = text
+    for (const [name, id] of mentionMap.value.entries()) {
+      // Replace @Name (word boundary) with @[Name](id)
+      const pattern = new RegExp(`@${name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?=\\s|$)`, "g")
+      result = result.replace(pattern, `@[${name}](${id})`)
+    }
+    return result
+  }
+
+  /**
+   * Clear tracked mentions (call after sending).
+   */
+  function clearMentions(): void {
+    mentionMap.value.clear()
   }
 
   /**
@@ -182,6 +211,8 @@ export function useMention() {
     detectMention,
     insertMention,
     insertAllMention,
+    reconstructMentions,
+    clearMentions,
     parseMentions,
     getMentionSegments,
     handlePopupKeydown,
