@@ -2,16 +2,16 @@
 gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
-status: in-progress
-stopped_at: Completed 06-01-PLAN.md
-last_updated: "2026-03-14T10:31:54.026Z"
-last_activity: 2026-03-14 -- Completed Plan 06-01 (Backend polish endpoints)
+status: completed
+stopped_at: Completed 06-03-PLAN.md
+last_updated: "2026-03-14T10:37:55.708Z"
+last_activity: 2026-03-14 -- Completed Plan 06-03 (Message edit and regeneration)
 progress:
   total_phases: 6
-  completed_phases: 5
+  completed_phases: 6
   total_plans: 21
-  completed_plans: 19
-  percent: 90
+  completed_plans: 21
+  percent: 100
 ---
 
 # Project State
@@ -26,11 +26,11 @@ See: .planning/PROJECT.md (updated 2026-03-11)
 ## Current Position
 
 Phase: 6 of 6 (Polish and Distribution)
-Plan: 1 of 3 in current phase
-Status: Plan 06-01 Complete
-Last activity: 2026-03-14 -- Completed Plan 06-01 (Backend polish endpoints)
+Plan: 3 of 3 in current phase
+Status: Plan 06-03 Complete
+Last activity: 2026-03-14 -- Completed Plan 06-03 (Message edit and regeneration)
 
-Progress: [█████████░] 90%
+Progress: [██████████] 100%
 
 ## Performance Metrics
 
@@ -64,6 +64,7 @@ Progress: [█████████░] 90%
 | Phase 05 P02 | 6min | 2 tasks | 6 files |
 | Phase 05 P03 | 5min | 3 tasks | 12 files |
 | Phase 06 P01 | 6min | 1 tasks | 7 files |
+| Phase 06 P03 | 2min | 2 tasks | 3 files |
 
 ## Accumulated Context
 
@@ -131,6 +132,8 @@ Recent decisions affecting current work:
 - 06-01: conversations_fts_delete uses BEFORE DELETE to clean up before CASCADE removes messages
 - 06-01: Search escapes special chars by wrapping query in double quotes for FTS5 safety
 - 06-01: Export added as separate router (export.py) for clean separation from conversation CRUD
+- [Phase 06]: Context menu uses shadcn-vue ContextMenu with as-child trigger to avoid extra DOM wrapper
+- [Phase 06]: Edit-and-regenerate uses sequential PATCH -> DELETE -> orchestrate to avoid race conditions
 
 ### Pending Todos
 
@@ -145,6 +148,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-03-14T10:31:01Z
-Stopped at: Completed 06-01-PLAN.md
-Resume file: .planning/phases/06-polish-and-distribution/06-01-SUMMARY.md
+Last session: 2026-03-14T10:37:55.705Z
+Stopped at: Completed 06-03-PLAN.md
+Resume file: None
