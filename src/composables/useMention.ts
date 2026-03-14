@@ -60,14 +60,11 @@ export function useMention() {
     const start = mentionStartPos.value
     if (start < 0) return { newText: text, newCursorPos: cursorPos }
 
-    const mention = `@${personality.name} `
+    const mention = `@[${personality.name}](${personality.id}) `
     const before = text.slice(0, start)
     const after = text.slice(cursorPos)
     const newText = before + mention + after
     const newCursorPos = before.length + mention.length
-
-    // Track mapping for reconstruction on send
-    mentionMap.value.set(personality.name, personality.id)
 
     closePopup()
     return { newText, newCursorPos }
