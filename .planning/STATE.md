@@ -5,7 +5,7 @@ milestone_name: MVP
 status: shipped
 stopped_at: Milestone v1.0 complete
 last_updated: "2026-03-14T12:00:00.000Z"
-last_activity: 2026-03-14 - Completed quick task 2: Enable personality inter-replies with configurable max rounds
+last_activity: 2026-03-14 - Completed quick task 3: Fix mention system wrong insertion format
 progress:
   total_phases: 6
   completed_phases: 6
@@ -59,9 +59,10 @@ None — milestone shipped.
 |---|-------------|------|--------|-----------|
 | 1 | Rename sensitivity to Relevancy inverted, 5-point discrete sliders | 2026-03-14 | a7cf848 | [1-rename-sensitivity-to-relevancy-inverted](./quick/1-rename-sensitivity-to-relevancy-inverted/) |
 | 2 | Enable personality inter-replies with configurable max rounds | 2026-03-14 | 800a1f2 | [2-enable-personality-inter-replies-with-co](./quick/2-enable-personality-inter-replies-with-co/) |
+| 3 | Fix mention system wrong insertion format | 2026-03-14 | 37d3b2d | [3-fix-mention-system-wrong-insertion-forma](./quick/3-fix-mention-system-wrong-insertion-forma/) |
 
 ## Session Continuity
 
 Last session: 2026-03-14
-Stopped at: Completed quick-2 (inter-replies)
+Stopped at: Completed quick-3 (mention system fix)
 Resume file: None
