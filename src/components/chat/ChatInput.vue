@@ -62,7 +62,7 @@ function handleKeydown(event: KeyboardEvent) {
 
 function selectCurrentItem() {
   // Determine if @all or a personality is selected
-  const showAll = !query.value || "all".includes(query.value.toLowerCase())
+  const showAll = !query.value || "all".startsWith(query.value.toLowerCase())
   const allOffset = showAll ? 1 : 0
 
   if (showAll && selectedIndex.value === 0) {

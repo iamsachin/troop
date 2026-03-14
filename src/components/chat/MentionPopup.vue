@@ -16,24 +16,15 @@ const emit = defineEmits<{
   close: []
 }>()
 
-/** Items: @all first, then personalities filtered by query. */
-const filteredPersonalities = computed(() => {
-  if (!props.query) return props.personalities
-  const q = props.query.toLowerCase()
-  return props.personalities.filter(p =>
-    p.name.toLowerCase().includes(q),
-  )
-})
-
 /** Whether the @all entry matches the current query. */
 const showAll = computed(() => {
   if (!props.query) return true
-  return "all".includes(props.query.toLowerCase())
+  return "all".startsWith(props.query.toLowerCase())
 })
 
 /** Total visible items (@all + filtered personalities). */
 const totalItems = computed(() =>
-  (showAll.value ? 1 : 0) + filteredPersonalities.value.length,
+  (showAll.value ? 1 : 0) + props.personalities.length,
 )
 
 function handleClick(index: number) {
@@ -41,7 +32,7 @@ function handleClick(index: number) {
     emit("select-all")
   } else {
     const pIdx = showAll.value ? index - 1 : index
-    const personality = filteredPersonalities.value[pIdx]
+    const personality = props.personalities[pIdx]
     if (personality) emit("select", personality)
   }
 }
@@ -75,7 +66,7 @@ defineExpose({ totalItems })
 
     <!-- Personality entries -->
     <button
-      v-for="(p, i) in filteredPersonalities"
+      v-for="(p, i) in props.personalities"
       :key="p.id"
       class="flex w-full items-center gap-2 px-3 py-2 text-left text-sm transition-colors"
       :class="selectedIndex === (showAll ? i + 1 : i) ? 'bg-accent text-accent-foreground' : 'text-popover-foreground hover:bg-muted'"
