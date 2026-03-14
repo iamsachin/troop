@@ -114,12 +114,13 @@ Plans:
   2. User can export conversations as markdown files
   3. User can search across conversation history and find past messages via Cmd+K command palette
   4. Keyboard shortcuts work for common actions (Cmd+K, Cmd+N, Cmd+E, Cmd+Shift+Backspace, Escape)
-**Plans**: 3 plans
+**Plans**: 4 plans
 
 Plans:
-- [ ] 06-01-PLAN.md -- Backend: message mutation endpoints, FTS5 search migration + endpoint, markdown export endpoint
-- [ ] 06-02-PLAN.md -- Frontend: command palette (Cmd+K), keyboard shortcuts, export flow, search navigation
-- [ ] 06-03-PLAN.md -- Frontend: inline message editing with context menu, confirmation dialog, and regeneration flow
+- [x] 06-01-PLAN.md -- Backend: message mutation endpoints, FTS5 search migration + endpoint, markdown export endpoint
+- [x] 06-02-PLAN.md -- Frontend: command palette (Cmd+K), keyboard shortcuts, export flow, search navigation
+- [x] 06-03-PLAN.md -- Frontend: inline message editing with context menu, confirmation dialog, and regeneration flow
+- [ ] 06-04-PLAN.md -- Gap closure: fix URL encoding bug in deleteMessagesAfter timestamp parameter
 
 ## Progress
 
@@ -133,4 +134,4 @@ Phases execute in numeric order: 1 -> 2 -> 3 -> 4 -> 5 -> 6
 | 3. Single-Agent Streaming Chat | 3/3 | Complete   | 2026-03-12 |
 | 4. Multi-Agent Orchestration | 4/5 | Gap closure | - |
 | 5. Knowledge and MCP Integration | 3/3 | Complete | 2026-03-13 |
-| 6. Polish and Distribution | 0/3 | Not started | - |
+| 6. Polish and Distribution | 3/4 | Gap closure | - |

@@ -190,7 +190,7 @@ export const useMessageStore = defineStore("messages", () => {
   ): Promise<void> {
     try {
       await invoke<string>("proxy_request", {
-        path: `api/conversations/${conversationId}/messages?after=${afterTimestamp}`,
+        path: `api/conversations/${conversationId}/messages?after=${encodeURIComponent(afterTimestamp)}`,
         method: "DELETE",
       })
       // Remove matching messages from local array
