@@ -199,6 +199,52 @@ function handleStop() {
   stopAll()
 }
 
+// --- Edit and regenerate flow ---
+
+async function handleEditAndRegenerate(messageId: string, newContent: string) {
+  const conversationId = conversationStore.currentId
+  if (!conversationId) return
+
+  const message = messageStore.messages.find(m => m.id === messageId)
+  if (!message) return
+
+  // 1. Update the message content on backend + locally
+  const updated = await messageStore.updateMessage(conversationId, messageId, newContent)
+  if (!updated) return
+
+  // 2. Delete all messages after the edited one (strict sequence -- do NOT parallelize)
+  await messageStore.deleteMessagesAfter(conversationId, message.created_at)
+
+  // 3. Parse @mentions from edited content
+  const mentionedIds: string[] = []
+  const mentionRegex = /@\[([^\]]+)\]\(([^)]+)\)/g
+  let match
+  while ((match = mentionRegex.exec(newContent)) !== null) {
+    mentionedIds.push(match[2])
+  }
+
+  // 4. Scroll and orchestrate regeneration
+  await nextTick()
+  autoScroll()
+  await orchestrate(conversationId, newContent, enabledPersonalities.value, mentionedIds, messageId)
+}
+
+/** Count messages after a given message index. */
+function getMessagesAfterCount(messageIndex: number): number {
+  return messageStore.messages.length - 1 - messageIndex
+}
+
+/** Check if a user message at the given index is the last user message. */
+function getIsLastUserMessage(messageIndex: number): boolean {
+  const msgs = messageStore.messages
+  for (let i = msgs.length - 1; i >= 0; i--) {
+    if (msgs[i].role === "user") {
+      return i === messageIndex
+    }
+  }
+  return false
+}
+
 // --- Load project personalities ---
 
 async function loadProjectPersonalities() {
@@ -295,7 +341,10 @@ watch(() => projectStore.currentProjectId, () => {
             :is-error="isErrorMessage(messageStore.messages[group.messageIndex])"
             :url-previews="urlPreviews.get(messageStore.messages[group.messageIndex].id)"
             :tool-calls="toolCalls.get(messageStore.messages[group.messageIndex].id)"
+            :messages-after-count="getMessagesAfterCount(group.messageIndex)"
+            :is-last-user-message="getIsLastUserMessage(group.messageIndex)"
             @stop="handleStop"
+            @edit-and-regenerate="handleEditAndRegenerate"
           />
         </template>
 
